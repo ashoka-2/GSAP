@@ -23,7 +23,7 @@ const split = new SplitText(".title h1",{
   type:"chars,words,lines"
 });
 
-gsap.from(split.words,{
+gsap.from(split.lines,{
   yPercent:100,
   duration:1.2,
   opacity:0,
