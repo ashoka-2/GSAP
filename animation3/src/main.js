@@ -5,8 +5,8 @@ import { gsap } from "gsap";
 import { SplitText } from 'gsap/SplitText';
 import { Draggable } from 'gsap/Draggable';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger,SplitText,Draggable);
+import { InertiaPlugin } from 'gsap/InertiaPlugin';
+gsap.registerPlugin(ScrollTrigger,SplitText,Draggable,InertiaPlugin);
 
 // const lenis = new Lenis();
 
@@ -40,5 +40,7 @@ gsap.registerPlugin(ScrollTrigger,SplitText,Draggable);
 
 Draggable.create(".box",{
   bounds:"#app",
-  edgeResistance:0.6
+  edgeResistance:0.8,
+  inertia:true,
+  dragResistance:0.2
 })
