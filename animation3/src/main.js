@@ -40,5 +40,5 @@ gsap.registerPlugin(ScrollTrigger,SplitText,Draggable);
 
 Draggable.create(".box",{
   bounds:"#app",
-  type:"x"
+  edgeResistance:0.6
 })
