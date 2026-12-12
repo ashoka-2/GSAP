@@ -48,17 +48,30 @@ gsap.registerPlugin(ScrollTrigger,SplitText,Draggable,InertiaPlugin,Flip);
 // })
 
 const imag = document.querySelector('.specialImage');
+const imag2 = document.querySelector('.specialImage2');
 
 
 imag.addEventListener('click',()=>{
 
 
   const state = Flip.getState(imag);
+  const state2 = Flip.getState(imag2);
+
   document.querySelector('.imageShow').appendChild(imag);
+  document.querySelector('.imageGallery').appendChild(imag2);
   
   Flip.from(state,{
-    duration:0.8,
-    ease:"power2.inOut"
+    duration:1.3,
+    ease:"power2.inOut",
+    absolute:true,
+    scale:true
+  })
+
+    Flip.from(state2,{
+    duration:1.3,
+    ease:"power2.inOut",
+    absolute:true,
+    scale:true
   })
 
 })
