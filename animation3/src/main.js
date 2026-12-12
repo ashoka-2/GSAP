@@ -6,7 +6,9 @@ import { SplitText } from 'gsap/SplitText';
 import { Draggable } from 'gsap/Draggable';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
-gsap.registerPlugin(ScrollTrigger,SplitText,Draggable,InertiaPlugin);
+
+import { Flip } from 'gsap/Flip';
+gsap.registerPlugin(ScrollTrigger,SplitText,Draggable,InertiaPlugin,Flip);
 
 // const lenis = new Lenis();
 
@@ -38,9 +40,25 @@ gsap.registerPlugin(ScrollTrigger,SplitText,Draggable,InertiaPlugin);
 
 
 
-Draggable.create(".box",{
-  bounds:"#app",
-  edgeResistance:0.8,
-  inertia:true,
-  dragResistance:0.2
+// Draggable.create(".box",{
+//   bounds:"#app",
+//   edgeResistance:0.8,
+//   inertia:true,
+//   dragResistance:0.2
+// })
+
+const imag = document.querySelector('.specialImage');
+
+
+imag.addEventListener('click',()=>{
+
+
+  const state = Flip.getState(imag);
+  document.querySelector('.imageShow').appendChild(imag);
+  
+  Flip.from(state,{
+    duration:0.8,
+    ease:"power2.inOut"
+  })
+
 })
