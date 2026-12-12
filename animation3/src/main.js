@@ -3,10 +3,10 @@ import 'lenis/dist/lenis.css'
 import Lenis from 'lenis';
 import { gsap } from "gsap";
 import { SplitText } from 'gsap/SplitText';
-
+import { Draggable } from 'gsap/Draggable';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollTrigger,SplitText);
+gsap.registerPlugin(ScrollTrigger,SplitText,Draggable);
 
 // const lenis = new Lenis();
 
@@ -19,22 +19,25 @@ gsap.registerPlugin(ScrollTrigger,SplitText);
 // gsap.ticker.lagSmoothing(0);
 
 
-const split = new SplitText(".title h1",{
-  type:"chars,words,lines",
-  wordsClass:"titleWord"
-});
+// const split = new SplitText(".title h1",{
+//   type:"chars,words,lines",
+//   wordsClass:"titleWord"
+// });
 
-gsap.from(split.chars,{
-  yPercent:100,
-  duration:1.2,
-  opacity:0,
-  ease:"expo.out",
-  stagger:{
-    each:0.1,
-    from:"start"
-  },
+// gsap.from(split.chars,{
+//   yPercent:100,
+//   duration:1.2,
+//   opacity:0,
+//   ease:"expo.out",
+//   stagger:{
+//     each:0.1,
+//     from:"start"
+//   },
   
+// })
+
+
+
+Draggable.create(".box",{
+  bounds:"#app"
 })
-
-
-
