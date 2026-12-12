@@ -20,16 +20,17 @@ gsap.registerPlugin(ScrollTrigger,SplitText);
 
 
 const split = new SplitText(".title h1",{
-  type:"chars,words,lines"
+  type:"chars,words,lines",
+  wordsClass:"titleWord"
 });
 
-gsap.from(split.lines,{
+gsap.from(split.chars,{
   yPercent:100,
   duration:1.2,
   opacity:0,
   ease:"expo.out",
   stagger:{
-    each:1,
+    each:0.1,
     from:"start"
   },
   

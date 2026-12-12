@@ -24,4 +24,10 @@ body{
   font-size: 5rem;
   font-weight: 700;
   text-transform: uppercase;
+  line-height: 1;
+}
+
+
+.titleWord{
+  overflow: hidden;
 }
