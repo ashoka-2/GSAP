@@ -1,31 +1,15 @@
-import React, { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import React from "react";
+
 import AnimateOnX from "./Components/AnimateOnX.jsx";
 const App = () => {
-  const boxRef = useRef(null);
-  const containerRef = useRef(null);
 
-  const {contextSafe} = useGSAP(
-    () => {
-      gsap.to(boxRef.current, {
-        x: 200,
-        duration: 1,
-        delay: 0.5,
-        ease: "power3.inOut",
-      });
-    },
-    { scope: containerRef.current,
-      dependencies:[],
-      revertOnUpdate:true,
-     },
-  );
 
   return (
-    <div ref={containerRef}>
-      <div ref={boxRef} className="box"></div>
+    <div>
+      
 
      <AnimateOnX>
+      <div className="box"></div>
       <div className="box1"></div>
      </AnimateOnX>
 
