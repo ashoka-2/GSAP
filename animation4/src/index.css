@@ -11,8 +11,11 @@ html,body{
   color: white;
 }
 
-.box{
+.box,.box1{
   height: 200px;
   width: 200px;
   background-color: red;
+}
+.box1{
+  background-color: green;
 }

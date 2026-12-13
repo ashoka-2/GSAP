@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import AnimateOnX from "./Components/AnimateOnX.jsx";
 const App = () => {
   const boxRef = useRef(null);
   const containerRef = useRef(null);
@@ -23,12 +24,12 @@ const App = () => {
   return (
     <div ref={containerRef}>
       <div ref={boxRef} className="box"></div>
-      <button onClick={contextSafe(()=>{
-        gsap.to(boxRef.current,{
-          x:400,
-          duration:1
-        })
-      })}>Click Me</button>
+
+     <AnimateOnX>
+      <div className="box1"></div>
+     </AnimateOnX>
+
+     
     </div>
   );
 };
