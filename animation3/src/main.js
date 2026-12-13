@@ -47,31 +47,29 @@ gsap.registerPlugin(ScrollTrigger,SplitText,Draggable,InertiaPlugin,Flip);
 //   dragResistance:0.2
 // })
 
+const gallery = document.querySelector('.imageGallery');
+const show = document.querySelector('.imageShow');
 const imag = document.querySelector('.specialImage');
 const imag2 = document.querySelector('.specialImage2');
 
+function toggleImages() {
+  const state = Flip.getState([imag, imag2]);
 
-imag.addEventListener('click',()=>{
+  if (imag.parentElement === gallery) {
+    show.appendChild(imag);
+    gallery.appendChild(imag2);
+  } else {
+    gallery.appendChild(imag);
+    show.appendChild(imag2);
+  }
 
+  Flip.from(state, {
+    duration: 1.3,
+    ease: "power2.inOut",
+    absolute: true,
+    scale: true
+  });
+}
 
-  const state = Flip.getState(imag);
-  const state2 = Flip.getState(imag2);
-
-  document.querySelector('.imageShow').appendChild(imag);
-  document.querySelector('.imageGallery').appendChild(imag2);
-  
-  Flip.from(state,{
-    duration:1.3,
-    ease:"power2.inOut",
-    absolute:true,
-    scale:true
-  })
-
-    Flip.from(state2,{
-    duration:1.3,
-    ease:"power2.inOut",
-    absolute:true,
-    scale:true
-  })
-
-})
+imag.addEventListener('click', toggleImages);
+imag2.addEventListener('click', toggleImages);
