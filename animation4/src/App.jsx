@@ -2,33 +2,16 @@ import React, { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 // import AnimateOnX from "./Components/AnimateOnX.jsx";
+import { motion } from "motion/react";
 const App = () => {
-  const boxRef = useRef([]);
-  const containerRef = useRef(null);
-
-  useGSAP(
-    () => {
-      gsap.to(boxRef.current, {
-        x: 200,
-        duration: 1,
-        delay: 0.5,
-        ease: "power3.inOut",
-        stagger:0.6
-      });
-    },
-    { scope: containerRef.current,
-      dependencies:[],
-      revertOnUpdate:true,
-     },
-  );
-
   return (
-    <div ref={containerRef}>
-      <div ref={(elem)=>boxRef.current.push(elem)} className="box"></div>
-      <div ref={(elem)=>boxRef.current.push(elem)} className="box1"></div>
-      <div ref={(elem)=>boxRef.current.push(elem)} className="box"></div>
-
-    
+    <div>
+      <motion.div
+      initial={{opacity:0}}
+        animate={{ x: 500, rotate: 360, y: 500, opacity:1 }}
+        transition={{ duration: 1, delay: 0.1}}
+        className="box"
+      ></motion.div>
     </div>
   );
 };
