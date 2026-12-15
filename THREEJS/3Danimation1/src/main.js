@@ -33,6 +33,10 @@ const material = new THREE.MeshBasicMaterial({
 
 const cube = new THREE.Mesh(geometry, material);
 
+// cube.scale.set(0.5,1,2);
+// cube.position.set(0.5,1,2);
+// cube.rotation.x = Math.PI/3;
+
 scene.add(cube);
 
 //Canvas
