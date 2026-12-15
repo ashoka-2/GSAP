@@ -56,10 +56,17 @@ scene.add(ambientlight);
 
 const directionalLight = new THREE.DirectionalLight(0xffffff,3);
 directionalLight.position.set(1.4,1.7,1.5)
-scene.add(directionalLight)
+// scene.add(directionalLight)
 
 const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
 scene.add(directionalLightHelper);
+
+const pointLight = new THREE.PointLight(0xffffff,5,3,1);
+pointLight.position.set(0,1,-1)
+scene.add(pointLight);
+
+const pointLightHelper = new THREE.PointLightHelper(pointLight);
+scene.add(pointLightHelper)
 
 //Mesh
 
