@@ -3,6 +3,11 @@ import "./style.css";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+import {RGBELoader} from "three/examples/jsm/Addons.js";
+
+
+
+
 const size = {
   width: window.innerWidth,
   height: window.innerHeight,
@@ -35,6 +40,19 @@ const clock = new THREE.Clock();
 
 // const texture2 = textureLoader.load("https://plus.unsplash.com/premium_photo-1693966067441-71ea2b9f758f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
 
+//Rgbaloader
+
+const envMap = new RGBELoader();
+envMap.load("./envMap.hdr",
+  (envMap)=>{
+    envMap.mapping = THREE.EquirectangularReflectionMapping;
+
+    scene.background = envMap;
+    scene.environment = envMap;
+    
+  console.log("hdr loaded");
+  }
+)
 
 
 //Camera
@@ -49,24 +67,24 @@ const camera = new THREE.PerspectiveCamera(
 camera.position.z = 3;
 
 
-//Lights
-const ambientlight = new THREE.AmbientLight(0xffffff,1);
+// //Lights
+const ambientlight = new THREE.AmbientLight(0xffffff,2);
 scene.add(ambientlight);
 
 
-const directionalLight = new THREE.DirectionalLight(0xffffff,3);
-directionalLight.position.set(1.4,1.7,1.5)
-// scene.add(directionalLight)
+// const directionalLight = new THREE.DirectionalLight(0xffffff,3);
+// directionalLight.position.set(1.4,1.7,1.5)
+// // scene.add(directionalLight)
 
-const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
-scene.add(directionalLightHelper);
+// const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
+// scene.add(directionalLightHelper);
 
-const pointLight = new THREE.PointLight(0xffffff,5,3,1);
-pointLight.position.set(0,1,-1)
-scene.add(pointLight);
+// const pointLight = new THREE.PointLight(0xffffff,5,3,1);
+// pointLight.position.set(0,1,1)
+// scene.add(pointLight);
 
-const pointLightHelper = new THREE.PointLightHelper(pointLight);
-scene.add(pointLightHelper)
+// const pointLightHelper = new THREE.PointLightHelper(pointLight);
+// scene.add(pointLightHelper)
 
 //Mesh
 
@@ -74,7 +92,9 @@ const geometry = new THREE.BoxGeometry(1, 1, 1);
 // const geometry = new THREE.CylinderGeometry( 5, 5, 20, 32 );
 const material = new THREE.MeshStandardMaterial({
   // map:texture
-  color:0xff0000
+  color:0xff0000,
+  metalness:0.9,
+  roughness:0.1
 });
 
 const cube = new THREE.Mesh(geometry, material);
