@@ -14,26 +14,26 @@ const scene = new THREE.Scene();
 const clock = new THREE.Clock();
 
 //Texture loader
-const textureLoader = new THREE.TextureLoader();
+// const textureLoader = new THREE.TextureLoader();
 
-const texture = textureLoader.load('https://images.unsplash.com/photo-1797133786703-2dbe2c38f390?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+// const texture = textureLoader.load('https://images.unsplash.com/photo-1797133786703-2dbe2c38f390?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
 
-()=>{
-  console.log("Texture loaded");
+// ()=>{
+//   console.log("Texture loaded");
   
-},
-()=>{
-  console.log("Texture is loading...");
+// },
+// ()=>{
+//   console.log("Texture is loading...");
   
-},
-()=>{
-  console.log("Error in texture loading");
+// },
+// ()=>{
+//   console.log("Error in texture loading");
   
-}
+// }
 
-);
+// );
 
-const texture2 = textureLoader.load("https://plus.unsplash.com/premium_photo-1693966067441-71ea2b9f758f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
+// const texture2 = textureLoader.load("https://plus.unsplash.com/premium_photo-1693966067441-71ea2b9f758f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
 
 
 
@@ -48,12 +48,18 @@ const camera = new THREE.PerspectiveCamera(
 
 camera.position.z = 3;
 
+
+//Lights
+const ambientlight = new THREE.AmbientLight(0xffffff,2);
+scene.add(ambientlight);
+
 //Mesh
 
 const geometry = new THREE.BoxGeometry(1, 1, 1);
 // const geometry = new THREE.CylinderGeometry( 5, 5, 20, 32 );
-const material = new THREE.MeshBasicMaterial({
-  map:texture
+const material = new THREE.MeshStandardMaterial({
+  // map:texture
+  color:0xff0000
 });
 
 const cube = new THREE.Mesh(geometry, material);
