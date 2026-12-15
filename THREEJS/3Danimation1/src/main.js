@@ -47,32 +47,34 @@ envMap.load("./envMap.hdr",
   (envMap)=>{
     envMap.mapping = THREE.EquirectangularReflectionMapping;
 
-    scene.background = envMap;
+    // scene.background = envMap;
     scene.environment = envMap;
     
   }
 )
 
 
-//gltf loader
+// //gltf loader
 
-let mixer;
+// let mixer;
 
-const gltfLoader = new GLTFLoader();
+// const gltfLoader = new GLTFLoader();
 
-gltfLoader.load('./robot.glb',(gltf)=>{
-  const model = gltf.scene;
-  model.position.y = -3;
-
-
-  mixer = new THREE.AnimationMixer(model);
-  const action = mixer.clipAction(gltf.animations[0]);
-  action.play();
+// gltfLoader.load('./robot.glb',(gltf)=>{
+//   const model = gltf.scene;
+//   model.position.y = -3;
 
 
-  scene.add(model);
+//   mixer = new THREE.AnimationMixer(model);
+//   const action = mixer.clipAction(gltf.animations[0]);
+//   action.play();
 
-});
+
+//   scene.add(model);
+
+// });
+
+
 //Camera
 
 const camera = new THREE.PerspectiveCamera(
@@ -117,11 +119,38 @@ const material = new THREE.MeshStandardMaterial({
 
 const cube = new THREE.Mesh(geometry, material);
 
+const raycaster = new THREE.Raycaster();
+
+
+//Mouse
+const mouse = new THREE.Vector2();
+
+window.addEventListener('mousemove',(e)=>{
+  mouse.x = (e.clientX / size.width) * 2 -1;
+  mouse.y = -((e.clientY / size.height) * 2 - 1);
+
+  console.log(mouse.x,mouse.y);
+  
+});
+
+
+
 // cube.scale.set(0.5,1,2);
 // cube.position.set(0.5,1,2);
 // cube.rotation.x = Math.PI/3;
 
-// scene.add(cube);
+scene.add(cube);
+
+window.addEventListener('click',()=>{
+
+  raycaster.setFromCamera(mouse,camera);
+
+  const intersect = raycaster.intersectObject(cube);
+  if(intersect.length){
+    cube.material.color.set("green")
+  }
+
+})
 
 //Canvas
 const canvas = document.querySelector("#bg");
@@ -149,12 +178,12 @@ window.addEventListener("resize", () => {
 const animate = () => {
   const delta = clock.getElapsedTime();
 
-  const newDelta = clock.getDelta();
+  // const newDelta = clock.getDelta();
 
 
-  if(mixer){
-    mixer.update(delta);
-  }
+  // if(mixer){
+  //   mixer.update(delta);
+  // }
   // cube.rotation.y = delta;
   // cube.rotation.y += 0.01;
   controls.update();
