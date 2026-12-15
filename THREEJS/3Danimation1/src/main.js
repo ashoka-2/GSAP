@@ -50,8 +50,16 @@ camera.position.z = 3;
 
 
 //Lights
-const ambientlight = new THREE.AmbientLight(0xffffff,2);
+const ambientlight = new THREE.AmbientLight(0xffffff,1);
 scene.add(ambientlight);
+
+
+const directionalLight = new THREE.DirectionalLight(0xffffff,3);
+directionalLight.position.set(1.4,1.7,1.5)
+scene.add(directionalLight)
+
+const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight);
+scene.add(directionalLightHelper);
 
 //Mesh
 
