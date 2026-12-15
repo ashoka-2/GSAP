@@ -3,7 +3,7 @@ import "./style.css";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-import {RGBELoader} from "three/examples/jsm/Addons.js";
+import {GLTFLoader, RGBELoader} from "three/examples/jsm/Addons.js";
 
 
 
@@ -50,11 +50,29 @@ envMap.load("./envMap.hdr",
     scene.background = envMap;
     scene.environment = envMap;
     
-  console.log("hdr loaded");
   }
 )
 
 
+//gltf loader
+
+let mixer;
+
+const gltfLoader = new GLTFLoader();
+
+gltfLoader.load('./robot.glb',(gltf)=>{
+  const model = gltf.scene;
+  model.position.y = -3;
+
+
+  mixer = new THREE.AnimationMixer(model);
+  const action = mixer.clipAction(gltf.animations[0]);
+  action.play();
+
+
+  scene.add(model);
+
+});
 //Camera
 
 const camera = new THREE.PerspectiveCamera(
@@ -64,7 +82,7 @@ const camera = new THREE.PerspectiveCamera(
   100,
 );
 
-camera.position.z = 3;
+camera.position.z = 6;
 
 
 // //Lights
@@ -103,7 +121,7 @@ const cube = new THREE.Mesh(geometry, material);
 // cube.position.set(0.5,1,2);
 // cube.rotation.x = Math.PI/3;
 
-scene.add(cube);
+// scene.add(cube);
 
 //Canvas
 const canvas = document.querySelector("#bg");
@@ -130,6 +148,13 @@ window.addEventListener("resize", () => {
 
 const animate = () => {
   const delta = clock.getElapsedTime();
+
+  const newDelta = clock.getDelta();
+
+
+  if(mixer){
+    mixer.update(delta);
+  }
   // cube.rotation.y = delta;
   // cube.rotation.y += 0.01;
   controls.update();
