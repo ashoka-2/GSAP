@@ -1,4 +1,4 @@
-import { useGLTF, useTexture } from '@react-three/drei';
+import { Environment, useGLTF, useTexture } from '@react-three/drei';
 import { useFrame, useLoader } from '@react-three/fiber';
 import React, { useRef } from 'react'
 import * as THREE from "three";
@@ -9,7 +9,7 @@ const Experience = () => {
   const cubeRef = useRef(null);
   useFrame((state,delta)=>{
     
-    cubeRef.current.rotation.y += delta;
+    // cubeRef.current.rotation.y += delta;
 
   })
 
@@ -19,17 +19,20 @@ const Experience = () => {
     
   })
 
-
+  const handleClick = ()=>{
+    cubeRef.current.material.color.set("green");
+  }
   const {scene} = useGLTF("./robot.glb") 
 
   return (
     <>
-    {/* <mesh ref={cubeRef}>
+    <mesh onClick={handleClick} ref={cubeRef}>
         <boxGeometry />
-        <meshBasicMaterial map={texture}/>
-    </mesh> */}
-      <ambientLight intensity={3} color={"#ffffff"}/>
-      <primitive ref={cubeRef} object={scene} position={[0,-2,0]}/>
+        <meshStandardMaterial  roughness={0} metalness={0.9} color={"red"}/>
+    </mesh>
+      
+
+      <Environment files='./envMap.hdr'/>
 
     </>
   );
