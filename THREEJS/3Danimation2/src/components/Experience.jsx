@@ -1,4 +1,4 @@
-import { useTexture } from '@react-three/drei';
+import { useGLTF, useTexture } from '@react-three/drei';
 import { useFrame, useLoader } from '@react-three/fiber';
 import React, { useRef } from 'react'
 import * as THREE from "three";
@@ -20,13 +20,17 @@ const Experience = () => {
   })
 
 
+  const {scene} = useGLTF("./robot.glb") 
 
   return (
     <>
-    <mesh ref={cubeRef}>
+    {/* <mesh ref={cubeRef}>
         <boxGeometry />
         <meshBasicMaterial map={texture}/>
-    </mesh>
+    </mesh> */}
+      <ambientLight intensity={3} color={"#ffffff"}/>
+      <primitive ref={cubeRef} object={scene} position={[0,-2,0]}/>
+
     </>
   );
   
