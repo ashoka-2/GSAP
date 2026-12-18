@@ -1,8 +1,16 @@
 import React from 'react'
+import {Canvas} from "@react-three/fiber";
+import Experience from './components/Experience';
+import {OrbitControls} from "@react-three/drei";
 
 const App = () => {
   return (
-    <div>App</div>
+    <div className='parent'>
+      <Canvas>
+        <OrbitControls/>
+        <Experience/>
+      </Canvas>
+    </div>
   )
 }
 
