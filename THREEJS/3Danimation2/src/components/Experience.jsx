@@ -13,15 +13,19 @@ const Experience = () => {
 
   })
 
-  const dreiTexture = useTexture("https://images.unsplash.com/photo-1797353687226-3ddffd7dfeff?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
+  const {texture,texture2} = useTexture({
+    texture:"https://images.unsplash.com/photo-1788253291899-d52951dd52d4?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+    texture2:"https://plus.unsplash.com/premium_photo-1795645034991-431112a183c0?q=80&w=1042&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+    
+  })
 
-  const texture =  useLoader(THREE.TextureLoader,"https://images.unsplash.com/photo-1797353687226-3ddffd7dfeff?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
+
 
   return (
     <>
     <mesh ref={cubeRef}>
         <boxGeometry />
-        <meshBasicMaterial map={dreiTexture}/>
+        <meshBasicMaterial map={texture}/>
     </mesh>
     </>
   );
