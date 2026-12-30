@@ -22,6 +22,7 @@ import MuseumDioramaScene from "../components/effects/MuseumDioramaScene.jsx";
 import CoffeeHeroScene from "../components/heroes/CoffeeHeroScene.jsx";
 import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
 import MobileHeroScene from "../components/heroes/MobileHeroScene.jsx";
+import PerfumeHeroScene from "../components/heroes/PerfumeHeroScene.jsx";
 
 export const EFFECTS = [
   {
@@ -275,5 +276,33 @@ export const EFFECTS = [
       ],
     },
     component: MobileHeroScene,
+  },
+  {
+    id: "hero-perfume",
+    name: "Luxury Fragrance Hero",
+    category: "Hero",
+    description: "Haute parfumerie hero with glass prisms & mist",
+    usesScroll: false,
+    bgGradient:
+      "radial-gradient(circle at 72% 45%, #4a233d 0%, #1c101b 52%, #0c080d 100%)",
+    hero: {
+      eyebrow: "MAISON LUMIÈRE • EXTRAIT DE PARFUM",
+      title: "Smoked amber,",
+      accentTitle: "bottled light.",
+      subtitle:
+        "Cold-macerated Calabrian bergamot, Florentine iris butter, and aged cedarwood sealed in hand-cut crystal glass.",
+      accent: "#e5a96d",
+      variants: ["50ml Extrait", "100ml Flacon", "Refill Atelier"],
+      primaryCta: "Discover Scent",
+      secondaryCta: "Olfactory Notes",
+      ctaFeedback: "Atelier discovery coffret selected",
+      secondaryFeedback: "Top: Bergamot • Heart: Iris • Base: Cedar",
+      metrics: [
+        { value: "32%", label: "Oil Extrait" },
+        { value: "180d", label: "Maceration" },
+        { value: "Grasse", label: "Origin" },
+      ],
+    },
+    component: PerfumeHeroScene,
   },
 ];
