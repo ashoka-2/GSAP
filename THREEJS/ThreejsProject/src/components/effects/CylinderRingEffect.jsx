@@ -1,0 +1,148 @@
+import { useTexture } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useControls } from "leva";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { images as defaultImages } from "../../Data/Images.js";
+
+const RingCard = ({
+  url,
+  geometry,
+  basePosition,
+  rotationY,
+  phase,
+  hoverScale,
+  bobAmount,
+}) => {
+  const texture = useTexture(url);
+  const meshRef = useRef();
+  const [hovered, setHovered] = useState(false);
+
+  useFrame((state, delta) => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+
+    const bob = Math.sin(state.clock.elapsedTime * 1.4 + phase) * bobAmount;
+    mesh.position.set(basePosition[0], basePosition[1] + bob, basePosition[2]);
+
+    const targetScale = hovered ? hoverScale : 1;
+    const nextScale = THREE.MathUtils.lerp(
+      mesh.scale.x,
+      targetScale,
+      1 - Math.exp(-10 * delta)
+    );
+    mesh.scale.setScalar(nextScale);
+  });
+
+  return (
+    <mesh
+      ref={meshRef}
+      geometry={geometry}
+      position={basePosition}
+      rotation={[0, rotationY, 0]}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+      }}
+      onPointerOut={() => setHovered(false)}
+    >
+      <meshStandardMaterial map={texture} side={THREE.DoubleSide} />
+    </mesh>
+  );
+};
+
+/**
+ * Reusable multi-tier 360-degree kinetic cylindrical image gallery.
+ */
+const CylinderRingEffect = ({ images = defaultImages }) => {
+  const {
+    countPerRow,
+    rows,
+    radius,
+    rowSpacing,
+    rotationSpeed,
+    tiltAngle,
+    hoverScale,
+    bobAmount,
+    cardWidth,
+    cardHeight,
+  } = useControls("Cylinder Ring Controls", {
+    countPerRow: { value: 9, min: 4, max: 18, step: 1, label: "Cards / Row" },
+    rows: { value: 2, min: 1, max: 4, step: 1, label: "Rows" },
+    radius: { value: 4.2, min: 2, max: 8, step: 0.1, label: "Ring Radius" },
+    rowSpacing: { value: 2.8, min: 1.2, max: 4.5, step: 0.1, label: "Row Gap" },
+    rotationSpeed: {
+      value: 0.35,
+      min: -1.5,
+      max: 1.5,
+      step: 0.05,
+      label: "Spin Speed",
+    },
+    tiltAngle: { value: 0.16, min: -0.6, max: 0.6, step: 0.02, label: "Tilt" },
+    hoverScale: { value: 1.22, min: 1, max: 1.6, step: 0.02, label: "Hover Scale" },
+    bobAmount: { value: 0.15, min: 0, max: 0.6, step: 0.02, label: "Float Bob" },
+    cardWidth: { value: 1.8, min: 0.8, max: 3.5, step: 0.1, label: "Card Width" },
+    cardHeight: { value: 2.4, min: 0.8, max: 4.5, step: 0.1, label: "Card Height" },
+  });
+
+  const groupRef = useRef();
+
+  const geometry = useMemo(
+    () => new THREE.PlaneGeometry(cardWidth, cardHeight),
+    [cardWidth, cardHeight]
+  );
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
+  const cards = useMemo(() => {
+    const list = [];
+    const totalHeight = (rows - 1) * rowSpacing;
+
+    for (let row = 0; row < rows; row++) {
+      const y = row * rowSpacing - totalHeight / 2;
+      const rowOffset = (row % 2) * (Math.PI / countPerRow);
+
+      for (let col = 0; col < countPerRow; col++) {
+        const angle = (col / countPerRow) * Math.PI * 2 + rowOffset;
+        const idx = row * countPerRow + col;
+        list.push({
+          key: `${row}-${col}`,
+          url: images[idx % images.length],
+          position: [Math.sin(angle) * radius, y, Math.cos(angle) * radius],
+          rotationY: angle,
+          phase: idx * 0.65,
+        });
+      }
+    }
+    return list;
+  }, [countPerRow, rows, radius, rowSpacing, images]);
+
+  useFrame((_, delta) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.y += delta * rotationSpeed;
+    }
+  });
+
+  return (
+    <group ref={groupRef} rotation={[tiltAngle, 0, tiltAngle * 0.4]}>
+      {cards.map((card) => (
+        <RingCard
+          key={card.key}
+          url={card.url}
+          geometry={geometry}
+          basePosition={card.position}
+          rotationY={card.rotationY}
+          phase={card.phase}
+          hoverScale={hoverScale}
+          bobAmount={bobAmount}
+        />
+      ))}
+    </group>
+  );
+};
+
+export default CylinderRingEffect;

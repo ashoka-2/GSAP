@@ -5,6 +5,7 @@ import ScrollSpiralEffect from "../components/effects/ScrollSpiralEffect.jsx";
 import ScrollSkewGalleryEffect from "../components/effects/ScrollSkewGalleryEffect.jsx";
 import ScrollDepthStackEffect from "../components/effects/ScrollDepthStackEffect.jsx";
 import GlitchSplitEffect from "../components/effects/GlitchSplitEffect.jsx";
+import CylinderRingEffect from "../components/effects/CylinderRingEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -62,5 +63,13 @@ export const EFFECTS = [
     description: "Chromatic channel split, slice jitter & scanlines",
     usesScroll: false,
     component: GlitchSplitEffect,
+  },
+  {
+    id: "cylinder-ring",
+    name: "Kinetic Cylinder Ring",
+    category: "Layout",
+    description: "Multi-tier 360-degree carousel with hover focus",
+    usesScroll: false,
+    component: CylinderRingEffect,
   },
 ];
