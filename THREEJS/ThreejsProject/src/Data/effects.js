@@ -11,6 +11,7 @@ import CubeGalleryEffect from "../components/effects/CubeGalleryEffect.jsx";
 import SphereGlobeEffect from "../components/effects/SphereGlobeEffect.jsx";
 import ParticleVortexEffect from "../components/effects/ParticleVortexEffect.jsx";
 import OrigamiFoldEffect from "../components/effects/OrigamiFoldEffect.jsx";
+import CurvedShowcaseEffect from "../components/effects/CurvedShowcaseEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -116,5 +117,13 @@ export const EFFECTS = [
     description: "Hinged image strips folding in 3D concertina motion",
     usesScroll: false,
     component: OrigamiFoldEffect,
+  },
+  {
+    id: "curved-showcase",
+    name: "Curved Parallax Arc",
+    category: "Shader",
+    description: "Vertex-bent panoramic panels with pointer parallax",
+    usesScroll: false,
+    component: CurvedShowcaseEffect,
   },
 ];
