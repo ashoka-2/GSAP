@@ -1,5 +1,6 @@
 import FanGroup from "../components/FanGroup.jsx";
 import ClothWaveEffect from "../components/effects/ClothWaveEffect.jsx";
+import LiquidRippleEffect from "../components/effects/LiquidRippleEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -17,5 +18,13 @@ export const EFFECTS = [
     description: "Wind-driven fabric waves with fold shading",
     usesScroll: false,
     component: ClothWaveEffect,
+  },
+  {
+    id: "liquid-ripple",
+    name: "Liquid Ripple",
+    category: "Shader",
+    description: "Hover-reactive water ripples & UV refraction",
+    usesScroll: false,
+    component: LiquidRippleEffect,
   },
 ];
