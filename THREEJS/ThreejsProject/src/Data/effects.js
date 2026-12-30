@@ -17,6 +17,7 @@ import GooeyEffect from "../components/effects/GooeyEffect.jsx";
 import DepthParallaxEffect from "../components/effects/DepthParallaxEffect.jsx";
 import KineticTextEffect from "../components/effects/KineticTextEffect.jsx";
 import LiquidTextShaderEffect from "../components/effects/LiquidTextShaderEffect.jsx";
+import ScrollSceneJourneyEffect from "../components/effects/ScrollSceneJourneyEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -170,5 +171,13 @@ export const EFFECTS = [
     description: "Refractive chrome typography with click cycling",
     usesScroll: false,
     component: LiquidTextShaderEffect,
+  },
+  {
+    id: "scroll-scene-journey",
+    name: "Scroll Scene Journey",
+    category: "Scene",
+    description: "Full 3D spline world moving smoothly on scroll",
+    usesScroll: true,
+    component: ScrollSceneJourneyEffect,
   },
 ];
