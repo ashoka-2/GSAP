@@ -26,6 +26,7 @@ const ShaderImagePlane = ({
   onPointerOver,
   onPointerOut,
   onClick,
+  onDoubleClick,
 }) => {
   const texture = useTexture(url);
   const meshRef = useRef();
@@ -111,6 +112,7 @@ const ShaderImagePlane = ({
       onPointerOver={onPointerOver}
       onPointerOut={onPointerOut}
       onClick={onClick}
+      onDoubleClick={onDoubleClick}
     >
       <shaderMaterial
         ref={materialRef}

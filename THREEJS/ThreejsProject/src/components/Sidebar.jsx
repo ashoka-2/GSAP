@@ -1,6 +1,11 @@
-import React, { useMemo, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import React, { useMemo, useRef, useState } from "react";
+import EffectIcon from "./shared/EffectIcon.jsx";
 
-const CATEGORIES = ["All", "Layout", "Shader", "Scroll", "Geometry"];
+gsap.registerPlugin(useGSAP);
+
+const CATEGORIES = ["All", "Layout", "Shader", "Scroll", "Geometry", "Text", "Scene"];
 
 const CloseIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -50,7 +55,7 @@ const ThemeIcon = ({ theme }) =>
   );
 
 /**
- * Minimal AI-UI left sidebar for choosing reusable Three.js image effects.
+ * GSAP-animated minimal-ai-ui left sidebar for choosing reusable 3D effects.
  */
 const Sidebar = ({
   effects,
@@ -63,6 +68,7 @@ const Sidebar = ({
 }) => {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const sidebarRef = useRef(null);
 
   const filteredEffects = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -77,6 +83,39 @@ const Sidebar = ({
       return matchesCategory && matchesQuery;
     });
   }, [effects, query, selectedCategory]);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.from(".gsap-sidebar-head", {
+        y: -10,
+        opacity: 0,
+        duration: 0.35,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+    },
+    { scope: sidebarRef }
+  );
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.fromTo(
+        ".gsap-effect-row",
+        { y: 10, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.28,
+          stagger: 0.025,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        }
+      );
+    },
+    { scope: sidebarRef, dependencies: [selectedCategory, query] }
+  );
 
   const handleSelect = (id) => {
     onSelectEffect(id);
@@ -96,20 +135,21 @@ const Sidebar = ({
       )}
 
       <aside
+        ref={sidebarRef}
         className={`fixed top-0 left-0 z-30 flex h-full shrink-0 flex-col bg-bg transition-[width,transform] duration-300 ease-ui min-[840px]:static ${
           isOpen
-            ? "w-[min(82vw,320px)] translate-x-0 border-r border-line shadow-float min-[840px]:w-[320px] min-[840px]:shadow-none"
-            : "w-[min(82vw,320px)] -translate-x-full overflow-hidden border-r-0 min-[840px]:w-0 min-[840px]:translate-x-0"
+            ? "w-[min(84vw,336px)] translate-x-0 border-r border-line shadow-float min-[840px]:w-[336px] min-[840px]:shadow-none"
+            : "w-[min(84vw,336px)] -translate-x-full overflow-hidden border-r-0 min-[840px]:w-0 min-[840px]:translate-x-0"
         }`}
-        aria-label="Three.js Image Effects"
+        aria-label="Three.js Effects & Scenes"
       >
-        <div className="flex items-center justify-between gap-2 p-4">
+        <div className="gsap-sidebar-head flex items-center justify-between gap-2 p-4">
           <div className="min-w-0">
             <h1 className="truncate text-[18px] leading-6 font-semibold text-text">
-              Image Effects
+              Spatial Studio
             </h1>
             <p className="text-[14px] leading-5 text-muted">
-              {effects.length} Three.js scenes
+              {effects.length} interactive 3D scenes
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -133,12 +173,12 @@ const Sidebar = ({
         </div>
 
         <div className="flex flex-col gap-3 px-4 pb-3">
-          <label className="flex h-[44px] items-center gap-2 rounded-pill border border-line bg-surface px-4 text-muted focus-within:border-accent">
+          <label className="flex h-[44px] items-center gap-2 rounded-pill border border-line bg-surface px-4 text-muted transition-[border-color] duration-150 focus-within:border-accent">
             <SearchIcon />
             <input
               type="search"
               className="w-full border-none bg-transparent text-[14px] text-text outline-none placeholder:text-subtle"
-              placeholder="Search effects..."
+              placeholder="Search effects, text, scenes..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               aria-label="Search effects"
@@ -184,30 +224,39 @@ const Sidebar = ({
           ) : (
             filteredEffects.map((effect) => {
               const isActive = effect.id === activeEffectId;
+              const globalIdx = effects.findIndex((item) => item.id === effect.id);
               return (
                 <button
                   key={effect.id}
                   type="button"
                   role="option"
                   aria-selected={isActive}
-                  className={`flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-3 rounded-inner border px-4 py-3 text-left transition-[background,border-color,transform] duration-150 ease-ui first:rounded-t-card last:rounded-b-card active:scale-[0.99] ${
+                  className={`gsap-effect-row flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-3 rounded-inner border px-4 py-3 text-left transition-[background,border-color,transform] duration-150 ease-ui first:rounded-t-card last:rounded-b-card active:scale-[0.99] ${
                     isActive
                       ? "border-accent bg-raised"
                       : "border-transparent bg-surface hover:bg-surface-2"
                   }`}
                   onClick={() => handleSelect(effect.id)}
                 >
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span
-                      className={`truncate text-[16px] leading-[22px] font-medium ${
-                        isActive ? "text-accent-text" : "text-text"
-                      }`}
-                    >
-                      {effect.name}
-                    </span>
-                    <span className="truncate text-[14px] leading-[18px] text-muted">
-                      {effect.description}
-                    </span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <EffectIcon id={effect.id} active={isActive} />
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[12px] font-medium tabular-nums text-subtle">
+                          {String(globalIdx + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className={`truncate text-[16px] leading-[22px] font-medium ${
+                            isActive ? "text-accent-text" : "text-text"
+                          }`}
+                        >
+                          {effect.name}
+                        </span>
+                      </div>
+                      <span className="truncate text-[14px] leading-[18px] text-muted">
+                        {effect.description}
+                      </span>
+                    </div>
                   </div>
                   <span
                     className={`shrink-0 rounded-pill px-2.5 py-1 text-[12px] leading-4 font-medium ${

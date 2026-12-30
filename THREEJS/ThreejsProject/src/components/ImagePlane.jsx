@@ -20,7 +20,9 @@ const ImagePlane = ({
   transparent = false,
   onPointerOver,
   onPointerOut,
+  onPointerMove,
   onClick,
+  onDoubleClick,
 }) => {
   const geometry = useMemo(() => {
     const geo = new THREE.PlaneGeometry(
@@ -60,7 +62,9 @@ const ImagePlane = ({
       geometry={geometry}
       onPointerOver={onPointerOver}
       onPointerOut={onPointerOut}
+      onPointerMove={onPointerMove}
       onClick={onClick}
+      onDoubleClick={onDoubleClick}
     >
       <meshStandardMaterial
         map={texture}
