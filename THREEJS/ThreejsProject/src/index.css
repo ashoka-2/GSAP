@@ -1,17 +1,52 @@
-*{
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-raised: var(--raised);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-scrim: var(--scrim);
+  --radius-pill: 999px;
+  --radius-card: 28px;
+  --radius-inner: 6px;
+  --shadow-float: var(--shadow-float);
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
 }
 
-html,body{
-  height: 100%;
-  width: 100%;
-  background: #000;
-  color: #fff;
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
-.parent{
-  height: 100vh;
-  width: 100%;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
