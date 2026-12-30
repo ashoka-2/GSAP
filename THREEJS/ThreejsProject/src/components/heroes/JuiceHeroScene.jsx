@@ -1,9 +1,8 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useInteractive3D } from "../../hooks/useInteractive3D.js";
+import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
@@ -37,24 +36,18 @@ const AURA_FRAGMENT = /* glsl */ `
   }
 `;
 
-const BLENDS = ["#ff6333", "#b8e036", "#ff3d74"];
+const MINERAL_ACCENTS = ["#5ce0d2", "#a5f3fc", "#82d4a5"];
 
 /**
- * SOLARIS 3D Scene — Real Khronos WaterBottle GLB + GLSL Fluid Aura Ring + Clearcoat Drops.
+ * SOLARIS 3D Scene — Brushed Steel & Teal WaterBottle GLB + GLSL Mineral Halo.
  */
 const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const { modelScale, wireframe, droplets } = useControls("SOLARIS Bottle GLB", {
-    modelScale: { value: 4.1, min: 1.5, max: 6, step: 0.1, label: "Model Size" },
-    droplets: { value: 12, min: 0, max: 24, step: 1, label: "Droplets" },
-    wireframe: { value: false, label: "Wireframe" },
-  });
-
-  const accent = BLENDS[siteVariant % BLENDS.length];
+  const accent = MINERAL_ACCENTS[siteVariant % MINERAL_ACCENTS.length];
   const bottleRef = useRef();
   const dropsRef = useRef();
   const auraMatRef = useRef();
 
-  const { animRef, bindInteractions, triggerClick } = useInteractive3D({
+  const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
     clickSpin: Math.PI * 0.55,
   });
 
@@ -65,7 +58,7 @@ const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
   }, [triggerClick]);
 
   const auraGeo = useMemo(() => new THREE.PlaneGeometry(5.6, 5.6, 36, 36), []);
-  const dropGeo = useMemo(() => new THREE.SphereGeometry(0.14, 20, 20), []);
+  const dropGeo = useMemo(() => new THREE.SphereGeometry(0.13, 20, 20), []);
 
   useEffect(() => {
     return () => {
@@ -76,8 +69,8 @@ const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
 
   const dropNodes = useMemo(
     () =>
-      Array.from({ length: droplets }, (_, i) => {
-        const a = (i / Math.max(1, droplets)) * Math.PI * 2;
+      Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
         const r = 1.7 + (i % 3) * 0.45;
         return {
           key: i,
@@ -85,7 +78,7 @@ const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
           scale: 0.5 + (i % 3) * 0.25,
         };
       }),
-    [droplets]
+    []
   );
 
   const [auraUniforms] = useState(() => ({
@@ -130,8 +123,8 @@ const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
 
   return (
     <group position={[1.45, 0, 0]}>
-      <StudioEnvironment accent={accent} intensity={1.3} />
-      <pointLight position={[2, 2.5, 3]} intensity={18} color={accent} />
+      <StudioEnvironment accent={accent} intensity={1.35} />
+      <pointLight position={[2, 2.5, 3]} intensity={16} color={accent} />
 
       <mesh geometry={auraGeo} position={[0, 0, -1.4]}>
         <shaderMaterial
@@ -146,11 +139,7 @@ const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
 
       <Float speed={1.9} rotationIntensity={0.07} floatIntensity={0.28}>
         <group ref={bottleRef} rotation={[0, -0.3, 0.16]} {...bindInteractions}>
-          <NormalizedModel
-            url="/models/bottle.glb"
-            targetSize={modelScale}
-            wireframe={wireframe}
-          />
+          <NormalizedModel url="/models/bottle.glb" targetSize={4.2} />
         </group>
       </Float>
 
@@ -162,7 +151,7 @@ const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
         ))}
       </group>
 
-      <Sparkles count={40} scale={[6, 5, 4]} size={2} speed={0.4} color={accent} />
+      <Sparkles count={38} scale={[6, 5, 4]} size={1.9} speed={0.4} color={accent} />
     </group>
   );
 };

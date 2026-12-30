@@ -5,10 +5,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 const interactionBus = new EventTarget();
 
 /**
- * Reusable GSAP-driven 3D pointer interaction hook with built-in Leva
- * Hover, Click, and Double-Click controls for every effect.
+ * Pure GSAP-driven 3D pointer interaction hook (no Leva UI controls attached).
  */
-export function useInteractive3D({
+export function useInteractive3DBase({
   hoverDuration = 0.35,
   clickSpin = Math.PI * 0.5,
   doubleClickBurstScale = 0.28,
@@ -89,67 +88,6 @@ export function useInteractive3D({
   }, [doubleClickBurstScale]);
 
   useEffect(() => {
-    const handleClickEvent = () => triggerClick();
-    const handleDblClickEvent = () => triggerDoubleClick();
-    const clickEvt = `click-${instanceId}`;
-    const dblEvt = `dblclick-${instanceId}`;
-
-    interactionBus.addEventListener(clickEvt, handleClickEvent);
-    interactionBus.addEventListener(dblEvt, handleDblClickEvent);
-    return () => {
-      interactionBus.removeEventListener(clickEvt, handleClickEvent);
-      interactionBus.removeEventListener(dblEvt, handleDblClickEvent);
-    };
-  }, [instanceId, triggerClick, triggerDoubleClick]);
-
-  const interactionControls = useControls("Hover & Click Controls", {
-    Hover: folder(
-      {
-        enableHover: { value: true, label: "Enable Hover" },
-        hoverPower: { value: 1, min: 0, max: 2.5, step: 0.05, label: "Hover Strength" },
-      },
-      { collapsed: false }
-    ),
-    Click: folder(
-      {
-        enableClick: { value: true, label: "Enable Click" },
-        clickPower: { value: 1, min: 0, max: 2.5, step: 0.05, label: "Click Power" },
-        "Test Click": button(() =>
-          interactionBus.dispatchEvent(new CustomEvent(`click-${instanceId}`))
-        ),
-      },
-      { collapsed: false }
-    ),
-    "Double Click": folder(
-      {
-        enableDoubleClick: { value: true, label: "Enable DblClick" },
-        doubleClickPower: {
-          value: 1,
-          min: 0,
-          max: 2.5,
-          step: 0.05,
-          label: "DblClick Power",
-        },
-        "Test Double Click": button(() =>
-          interactionBus.dispatchEvent(new CustomEvent(`dblclick-${instanceId}`))
-        ),
-      },
-      { collapsed: true }
-    ),
-  });
-
-  useEffect(() => {
-    settingsRef.current = {
-      enableHover: interactionControls.enableHover,
-      hoverPower: interactionControls.hoverPower,
-      enableClick: interactionControls.enableClick,
-      clickPower: interactionControls.clickPower,
-      enableDoubleClick: interactionControls.enableDoubleClick,
-      doubleClickPower: interactionControls.doubleClickPower,
-    };
-  }, [interactionControls]);
-
-  useEffect(() => {
     const state = animRef.current;
     return () => {
       gsap.killTweensOf(state);
@@ -211,12 +149,12 @@ export function useInteractive3D({
   );
 
   return {
+    instanceId,
     hovered,
     toggled,
     clickCount,
     animRef,
     settingsRef,
-    interactionControls,
     triggerClick,
     triggerDoubleClick,
     bindInteractions: {
@@ -226,5 +164,79 @@ export function useInteractive3D({
       onClick,
       onDoubleClick,
     },
+  };
+}
+
+/**
+ * GSAP-driven 3D pointer interaction hook with built-in Leva Hover, Click, and Double-Click controls.
+ */
+export function useInteractive3D(options = {}) {
+  const base = useInteractive3DBase(options);
+  const { instanceId, settingsRef, triggerClick, triggerDoubleClick } = base;
+
+  useEffect(() => {
+    const handleClickEvent = () => triggerClick();
+    const handleDblClickEvent = () => triggerDoubleClick();
+    const clickEvt = `click-${instanceId}`;
+    const dblEvt = `dblclick-${instanceId}`;
+
+    interactionBus.addEventListener(clickEvt, handleClickEvent);
+    interactionBus.addEventListener(dblEvt, handleDblClickEvent);
+    return () => {
+      interactionBus.removeEventListener(clickEvt, handleClickEvent);
+      interactionBus.removeEventListener(dblEvt, handleDblClickEvent);
+    };
+  }, [instanceId, triggerClick, triggerDoubleClick]);
+
+  const interactionControls = useControls("Hover & Click Controls", {
+    Hover: folder(
+      {
+        enableHover: { value: true, label: "Enable Hover" },
+        hoverPower: { value: 1, min: 0, max: 2.5, step: 0.05, label: "Hover Strength" },
+      },
+      { collapsed: false }
+    ),
+    Click: folder(
+      {
+        enableClick: { value: true, label: "Enable Click" },
+        clickPower: { value: 1, min: 0, max: 2.5, step: 0.05, label: "Click Power" },
+        "Test Click": button(() =>
+          interactionBus.dispatchEvent(new CustomEvent(`click-${instanceId}`))
+        ),
+      },
+      { collapsed: false }
+    ),
+    "Double Click": folder(
+      {
+        enableDoubleClick: { value: true, label: "Enable DblClick" },
+        doubleClickPower: {
+          value: 1,
+          min: 0,
+          max: 2.5,
+          step: 0.05,
+          label: "DblClick Power",
+        },
+        "Test Double Click": button(() =>
+          interactionBus.dispatchEvent(new CustomEvent(`dblclick-${instanceId}`))
+        ),
+      },
+      { collapsed: true }
+    ),
+  });
+
+  useEffect(() => {
+    settingsRef.current = {
+      enableHover: interactionControls.enableHover,
+      hoverPower: interactionControls.hoverPower,
+      enableClick: interactionControls.enableClick,
+      clickPower: interactionControls.clickPower,
+      enableDoubleClick: interactionControls.enableDoubleClick,
+      doubleClickPower: interactionControls.doubleClickPower,
+    };
+  }, [interactionControls, settingsRef]);
+
+  return {
+    ...base,
+    interactionControls,
   };
 }

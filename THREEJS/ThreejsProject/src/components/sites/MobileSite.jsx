@@ -3,22 +3,54 @@ import gsap from "gsap";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, ScrambleTextPlugin);
 
-const MODES = [
-  { label: "Caliber 09", code: "28,800 VPH" },
-  { label: "Titanium", code: "GRADE 5 TI" },
-  { label: "Telemetry", code: "0.02S DRIFT" },
+const WATCH_THEMES = [
+  {
+    label: "Surgical White",
+    accent: "#DC2626",
+    code: "CALIBER 01 // STEEL",
+    bg: "radial-gradient(circle at 72% 45%, #242A36 0%, #101319 55%, #07080B 100%)",
+  },
+  {
+    label: "Midnight Gold",
+    accent: "#F4B856",
+    code: "CALIBER 02 // 18K GOLD",
+    bg: "radial-gradient(circle at 72% 45%, #3B2B14 0%, #14100B 55%, #080705 100%)",
+  },
+  {
+    label: "Commerce Green",
+    accent: "#4D9A58",
+    code: "CALIBER 03 // EMERALD",
+    bg: "radial-gradient(circle at 72% 45%, #16331D 0%, #0B180E 55%, #060B07 100%)",
+  },
+  {
+    label: "Khronos Red",
+    accent: "#E03E3E",
+    code: "CALIBER 04 // RACING",
+    bg: "radial-gradient(circle at 72% 45%, #3D1214 0%, #14090A 55%, #090506 100%)",
+  },
 ];
 
 /**
- * CHRONO // AETHER — Minimal Swiss horology & wearable hardware experience over real Watch GLB.
+ * CHRONO — Real KHR_materials_variants switching synchronized with stage gradient & GSAP.
  */
-const MobileSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
+const MobileSite = ({
+  scrollerRef,
+  siteVariant,
+  onSelectVariant,
+  onStageGradientChange,
+}) => {
   const rootRef = useRef(null);
-  const mode = MODES[siteVariant % MODES.length];
+  const mode = WATCH_THEMES[siteVariant % WATCH_THEMES.length];
+
+  useEffect(() => {
+    if (onStageGradientChange) {
+      onStageGradientChange(mode.bg);
+    }
+  }, [mode.bg, onStageGradientChange]);
 
   useGSAP(
     () => {
@@ -35,15 +67,6 @@ const MobileSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
         duration: 0.75,
         stagger: 0.045,
         ease: "power3.out",
-      });
-
-      gsap.to(".chrono-scramble", {
-        duration: 1.0,
-        scrambleText: {
-          text: mode.code,
-          chars: "0123456789ABCDEF",
-          revealDelay: 0.1,
-        },
       });
 
       gsap.utils.toArray(".chrono-chapter").forEach((el) => {
@@ -63,14 +86,29 @@ const MobileSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
 
       ScrollTrigger.refresh();
     },
-    { scope: rootRef, dependencies: [siteVariant] }
+    { scope: rootRef }
+  );
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.to(".chrono-scramble", {
+        duration: 0.9,
+        scrambleText: {
+          text: mode.code,
+          chars: "0123456789ABCDEF",
+          revealDelay: 0.08,
+        },
+      });
+    },
+    { scope: rootRef, dependencies: [mode.code] }
   );
 
   return (
     <div
       ref={rootRef}
       className="w-full text-[#F2F4F8]"
-      style={{ fontFamily: "var(--font-sans)" }}
+      style={{ fontFamily: "'Plus Jakarta Sans', var(--font-sans)" }}
     >
       <section className="flex min-h-screen flex-col justify-between px-8 pt-20 pb-10 md:px-16">
         <div
@@ -78,22 +116,24 @@ const MobileSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
           style={{ fontFamily: "var(--font-mono)" }}
         >
           <span>CHRONO // AETHER</span>
-          <span className="chrono-scramble text-[#8AABF8]">{mode.code}</span>
+          <span className="chrono-scramble" style={{ color: mode.accent }}>
+            {mode.code}
+          </span>
         </div>
 
-        <div className="my-auto max-w-[520px]">
-          <h1 className="chrono-h1 text-[52px] leading-[0.94] font-light tracking-[-0.04em] sm:text-[82px]">
+        <div className="my-auto max-w-[540px]">
+          <h1 className="chrono-h1 text-[52px] leading-[0.94] font-light tracking-[-0.04em] sm:text-[84px]">
             Time, milled{" "}
             <span
-              className="italic font-normal text-[#8AABF8]"
-              style={{ fontFamily: "var(--font-serif)" }}
+              className="italic font-normal"
+              style={{ fontFamily: "var(--font-serif)", color: mode.accent }}
             >
               in silence.
             </span>
           </h1>
 
-          <div className="pointer-events-auto mt-10 flex items-center gap-6">
-            {MODES.map((m, idx) => (
+          <div className="pointer-events-auto mt-10 flex flex-wrap items-center gap-6">
+            {WATCH_THEMES.map((m, idx) => (
               <button
                 key={m.label}
                 type="button"
@@ -101,13 +141,17 @@ const MobileSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
                   onSelectVariant(idx);
                   window.dispatchEvent(new CustomEvent("hero-ui-action"));
                 }}
-                className={`cursor-pointer border-b pb-1 text-[13px] transition-colors ${
-                  siteVariant === idx
-                    ? "border-[#8AABF8] text-[#8AABF8]"
-                    : "border-transparent text-white/50 hover:text-white"
-                }`}
+                className="flex cursor-pointer items-center gap-2 border-b pb-1 text-[13px] transition-colors"
+                style={{
+                  borderColor: siteVariant === idx ? m.accent : "transparent",
+                  color: siteVariant === idx ? m.accent : "rgba(242,244,248,0.5)",
+                }}
               >
-                {m.label}
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: m.accent }}
+                />
+                <span>{m.label}</span>
               </button>
             ))}
           </div>
@@ -117,8 +161,8 @@ const MobileSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
           className="flex items-center justify-between text-[11px] tracking-[0.16em] uppercase text-white/40"
           style={{ fontFamily: "var(--font-mono)" }}
         >
+          <span>LIVE KHR_MATERIALS_VARIANTS</span>
           <span>SCROLL TO INSPECT CALIBER</span>
-          <span>SAPPHIRE • TITANIUM</span>
         </div>
       </section>
 
@@ -132,8 +176,8 @@ const MobileSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
         >
           <div className="max-w-[440px]">
             <span
-              className="text-[11px] tracking-[0.2em] text-[#8AABF8]"
-              style={{ fontFamily: "var(--font-mono)" }}
+              className="text-[11px] tracking-[0.2em]"
+              style={{ fontFamily: "var(--font-mono)", color: mode.accent }}
             >
               {ch.idx}
             </span>

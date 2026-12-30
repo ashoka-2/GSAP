@@ -1,9 +1,8 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useInteractive3D } from "../../hooks/useInteractive3D.js";
+import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
@@ -31,30 +30,24 @@ const RIPPLE_FRAGMENT = /* glsl */ `
     float d = length(vUv - vec2(0.5)) * 2.0;
     float ring = sin(d * 22.0 - uTime * 2.4) * 0.5 + 0.5;
     float mask = smoothstep(0.98, 0.25, d);
-    float alpha = (0.12 + ring * (0.18 + uHover * 0.22)) * mask;
+    float alpha = (0.14 + ring * (0.16 + uHover * 0.22)) * mask;
     gl_FragColor = vec4(uColor, alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `;
 
-const ACCENTS = ["#d99b66", "#8ab878", "#c97b53"];
+const CELADON_ACCENTS = ["#6f8c5c", "#a36c46", "#8c7a62"];
 
 /**
- * KŌHĪ 3D Scene — Real Khronos DiffuseTransmissionTeacup GLB + GLSL Zen Ripple Field.
+ * KŌHĪ 3D Scene — Porcelain DiffuseTransmissionTeacup GLB matched to celadon/stone tones.
  */
 const CoffeeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const { modelScale, rippleTint, wireframe } = useControls("KŌHĪ Teacup GLB", {
-    modelScale: { value: 3.8, min: 1.5, max: 6, step: 0.1, label: "Model Size" },
-    rippleTint: { value: "#d99b66", label: "Ripple Tint" },
-    wireframe: { value: false, label: "Wireframe" },
-  });
-
   const modelRef = useRef();
   const rippleMatRef = useRef();
-  const activeAccent = ACCENTS[siteVariant % ACCENTS.length] || rippleTint;
+  const activeAccent = CELADON_ACCENTS[siteVariant % CELADON_ACCENTS.length];
 
-  const { animRef, bindInteractions, triggerClick } = useInteractive3D({
+  const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
     clickSpin: Math.PI * 0.5,
   });
 
@@ -104,17 +97,13 @@ const CoffeeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
   });
 
   return (
-    <group position={[1.4, -0.2, 0]}>
+    <group position={[1.45, -0.15, 0]}>
       <StudioEnvironment accent={activeAccent} intensity={1.3} />
-      <pointLight position={[2, 3, 3]} intensity={14} color={activeAccent} />
+      <pointLight position={[2, 3, 3]} intensity={14} color="#fff7eb" />
 
       <Float speed={1.4} rotationIntensity={0.05} floatIntensity={0.2}>
         <group ref={modelRef} {...bindInteractions}>
-          <NormalizedModel
-            url="/models/tea_cup.glb"
-            targetSize={modelScale}
-            wireframe={wireframe}
-          />
+          <NormalizedModel url="/models/tea_cup.glb" targetSize={3.9} />
         </group>
       </Float>
 
@@ -133,7 +122,7 @@ const CoffeeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
         />
       </mesh>
 
-      <Sparkles count={36} scale={[6, 4, 4]} size={1.8} speed={0.25} color={activeAccent} />
+      <Sparkles count={28} scale={[6, 4, 4]} size={1.6} speed={0.2} color={activeAccent} />
     </group>
   );
 };

@@ -1,9 +1,8 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useInteractive3D } from "../../hooks/useInteractive3D.js";
+import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
@@ -37,23 +36,17 @@ const HUD_FRAGMENT = /* glsl */ `
   }
 `;
 
-const ACCENTS = ["#3566ef", "#93a5be", "#38bdf8"];
+const WATCH_VARIANTS = ["#dc2626", "#f4b856", "#4d9a58", "#e03e3e"];
 
 /**
- * CHRONO // AETHER — Real Khronos ChronographWatch GLB + GLSL Holographic Telemetry Dial.
+ * CHRONO 3D Scene — Real Khronos ChronographWatch GLB with live KHR_materials_variants switching.
  */
 const MobileHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const { modelScale, wireframe, showDial } = useControls("Chrono Watch GLB", {
-    modelScale: { value: 3.9, min: 1.5, max: 6, step: 0.1, label: "Model Size" },
-    showDial: { value: true, label: "Telemetry Dial" },
-    wireframe: { value: false, label: "Wireframe" },
-  });
-
-  const accent = ACCENTS[siteVariant % ACCENTS.length];
+  const accent = WATCH_VARIANTS[siteVariant % WATCH_VARIANTS.length];
   const watchRef = useRef();
   const dialMatRef = useRef();
 
-  const { animRef, bindInteractions, triggerClick } = useInteractive3D({
+  const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
     clickSpin: Math.PI * 0.5,
   });
 
@@ -107,30 +100,28 @@ const MobileHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
       <StudioEnvironment accent={accent} intensity={1.45} />
       <pointLight position={[2.5, 3, 3.5]} intensity={18} color={accent} />
 
-      {showDial && (
-        <mesh geometry={dialGeo} position={[0, 0, -1.2]}>
-          <shaderMaterial
-            ref={dialMatRef}
-            vertexShader={HUD_VERTEX}
-            fragmentShader={HUD_FRAGMENT}
-            uniforms={dialUniforms}
-            transparent
-            depthWrite={false}
-          />
-        </mesh>
-      )}
+      <mesh geometry={dialGeo} position={[0, 0, -1.2]}>
+        <shaderMaterial
+          ref={dialMatRef}
+          vertexShader={HUD_VERTEX}
+          fragmentShader={HUD_FRAGMENT}
+          uniforms={dialUniforms}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
 
       <Float speed={1.5} rotationIntensity={0.05} floatIntensity={0.22}>
         <group ref={watchRef} rotation={[0.24, -0.35, 0]} {...bindInteractions}>
           <NormalizedModel
             url="/models/watch.glb"
-            targetSize={modelScale}
-            wireframe={wireframe}
+            targetSize={4.0}
+            variantIndex={siteVariant}
           />
         </group>
       </Float>
 
-      <Sparkles count={36} scale={[6, 5, 4]} size={1.8} speed={0.3} color={accent} />
+      <Sparkles count={32} scale={[6, 5, 4]} size={1.8} speed={0.3} color={accent} />
     </group>
   );
 };

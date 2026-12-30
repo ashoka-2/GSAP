@@ -1,10 +1,9 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import gsap from "gsap";
-import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useInteractive3D } from "../../hooks/useInteractive3D.js";
+import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
@@ -30,30 +29,25 @@ const WIND_FRAGMENT = /* glsl */ `
     float line = smoothstep(0.06, 0.0, abs(fract(vUv.y * 8.0 + sin(vUv.x * 6.0 - uTime * 2.5) * 0.25) - 0.5));
     float fade = smoothstep(0.0, 0.3, vUv.x) * smoothstep(1.0, 0.7, vUv.x)
       * smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.75, vUv.y);
-    gl_FragColor = vec4(uColor, line * fade * 0.48);
+    gl_FragColor = vec4(uColor, line * fade * 0.45);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `;
 
-const COLORWAYS = ["#3566ef", "#00d4ff", "#e8e8e4"];
+const SHOE_COLORS = ["#4e74ff", "#2fb8b0", "#ef5335"];
 
 /**
- * VORTEX 09 3D Scene — Real Khronos MaterialsVariantsShoe GLB + GLSL Wind Tunnel Shader.
+ * VORTEX 09 3D Scene — Real MaterialsVariantsShoe GLB with live KHR_materials_variants switching.
  */
 const SneakerHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
   const [wireframeMode, setWireframeMode] = useState(false);
 
-  const { modelScale, showWind } = useControls("VORTEX Shoe GLB", {
-    modelScale: { value: 4.1, min: 1.5, max: 6, step: 0.1, label: "Shoe Size" },
-    showWind: { value: true, label: "Aero Tunnel" },
-  });
-
-  const accent = COLORWAYS[siteVariant % COLORWAYS.length];
+  const accent = SHOE_COLORS[siteVariant % SHOE_COLORS.length];
   const shoeRef = useRef();
   const windMatRef = useRef();
 
-  const { animRef, bindInteractions, triggerClick } = useInteractive3D({
+  const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
     clickSpin: Math.PI * 0.65,
     onClickAction: () => {
       if (shoeRef.current) {
@@ -116,33 +110,32 @@ const SneakerHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
 
   return (
     <group position={[1.35, -0.1, 0]}>
-      <StudioEnvironment accent={accent} intensity={1.4} />
-      <pointLight position={[2, 2.5, 3]} intensity={18} color={accent} />
+      <StudioEnvironment accent={accent} intensity={1.35} />
+      <pointLight position={[2, 2.5, 3]} intensity={16} color={accent} />
 
-      {showWind && (
-        <mesh geometry={windGeo} position={[0, 0, -1.5]}>
-          <shaderMaterial
-            ref={windMatRef}
-            vertexShader={WIND_VERTEX}
-            fragmentShader={WIND_FRAGMENT}
-            uniforms={windUniforms}
-            transparent
-            depthWrite={false}
-          />
-        </mesh>
-      )}
+      <mesh geometry={windGeo} position={[0, 0, -1.5]}>
+        <shaderMaterial
+          ref={windMatRef}
+          vertexShader={WIND_VERTEX}
+          fragmentShader={WIND_FRAGMENT}
+          uniforms={windUniforms}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
 
       <Float speed={1.8} rotationIntensity={0.07} floatIntensity={0.25}>
         <group ref={shoeRef} rotation={[0.15, -0.55, 0]} {...bindInteractions}>
           <NormalizedModel
             url="/models/sneaker.glb"
-            targetSize={modelScale}
+            targetSize={4.2}
+            variantIndex={siteVariant}
             wireframe={wireframeMode}
           />
         </group>
       </Float>
 
-      <Sparkles count={36} scale={[6, 5, 4]} size={2} speed={0.35} color={accent} />
+      <Sparkles count={32} scale={[6, 5, 4]} size={1.9} speed={0.35} color={accent} />
     </group>
   );
 };

@@ -3,22 +3,48 @@ import gsap from "gsap";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, ScrambleTextPlugin);
 
-const DROPS = [
-  { name: "Cobalt", hex: "#3566EF", code: "LAB-09 // 189G" },
-  { name: "Cyan", hex: "#00D4FF", code: "AERO // 88% RETURN" },
-  { name: "Chalk", hex: "#E8E8E4", code: "MONO // 900 PAIRS" },
+const SHOE_VARIANTS = [
+  {
+    name: "Midnight",
+    hex: "#4E74FF",
+    code: "VARIANT 01 // MIDNIGHT",
+    bg: "radial-gradient(circle at 72% 45%, #1A2447 0%, #0C101E 55%, #06080E 100%)",
+  },
+  {
+    name: "Beach",
+    hex: "#2FB8B0",
+    code: "VARIANT 02 // COASTAL SAND",
+    bg: "radial-gradient(circle at 72% 45%, #244446 0%, #152124 55%, #0B1012 100%)",
+  },
+  {
+    name: "Street",
+    hex: "#EF5335",
+    code: "VARIANT 03 // ASPHALT",
+    bg: "radial-gradient(circle at 72% 45%, #3B201C 0%, #161517 55%, #0A0A0B 100%)",
+  },
 ];
 
 /**
- * VORTEX 09 — Minimal brutalist drop experience over real MaterialsVariantsShoe GLB.
+ * VORTEX 09 — Real KHR_materials_variants switching synchronized with sneaker texture & stage.
  */
-const SneakerSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
+const SneakerSite = ({
+  scrollerRef,
+  siteVariant,
+  onSelectVariant,
+  onStageGradientChange,
+}) => {
   const rootRef = useRef(null);
-  const active = DROPS[siteVariant % DROPS.length];
+  const active = SHOE_VARIANTS[siteVariant % SHOE_VARIANTS.length];
+
+  useEffect(() => {
+    if (onStageGradientChange) {
+      onStageGradientChange(active.bg);
+    }
+  }, [active.bg, onStageGradientChange]);
 
   useGSAP(
     () => {
@@ -34,15 +60,6 @@ const SneakerSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
         duration: 0.6,
         stagger: 0.016,
         ease: "power3.out",
-      });
-
-      gsap.to(".vortex-code", {
-        duration: 0.9,
-        scrambleText: {
-          text: active.code,
-          chars: "09VX#",
-          revealDelay: 0.1,
-        },
       });
 
       gsap.utils.toArray(".vortex-chapter").forEach((el) => {
@@ -62,14 +79,29 @@ const SneakerSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
 
       ScrollTrigger.refresh();
     },
-    { scope: rootRef, dependencies: [siteVariant] }
+    { scope: rootRef }
+  );
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.to(".vortex-code", {
+        duration: 0.9,
+        scrambleText: {
+          text: active.code,
+          chars: "09VX#",
+          revealDelay: 0.08,
+        },
+      });
+    },
+    { scope: rootRef, dependencies: [active.code] }
   );
 
   return (
     <div
       ref={rootRef}
       className="w-full text-[#F2F2F0]"
-      style={{ fontFamily: "var(--font-sans)" }}
+      style={{ fontFamily: "'Plus Jakarta Sans', var(--font-sans)" }}
     >
       <section className="flex min-h-screen flex-col justify-between px-8 pt-20 pb-10 md:px-16">
         <div
@@ -83,7 +115,7 @@ const SneakerSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
         </div>
 
         <div className="my-auto max-w-[540px]">
-          <h1 className="vortex-h1 text-[54px] leading-[0.9] font-medium tracking-[-0.04em] sm:text-[86px]">
+          <h1 className="vortex-h1 text-[54px] leading-[0.9] font-medium tracking-[-0.04em] sm:text-[88px]">
             Zero{" "}
             <span
               className="italic font-normal"
@@ -94,7 +126,7 @@ const SneakerSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
           </h1>
 
           <div className="pointer-events-auto mt-10 flex items-center gap-6">
-            {DROPS.map((d, idx) => (
+            {SHOE_VARIANTS.map((d, idx) => (
               <button
                 key={d.name}
                 type="button"
@@ -102,8 +134,11 @@ const SneakerSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
                   onSelectVariant(idx);
                   window.dispatchEvent(new CustomEvent("hero-ui-action"));
                 }}
-                className="flex cursor-pointer items-center gap-2 text-[13px] transition-opacity"
-                style={{ opacity: siteVariant === idx ? 1 : 0.45 }}
+                className="flex cursor-pointer items-center gap-2 border-b pb-1 text-[13px] transition-opacity"
+                style={{
+                  opacity: siteVariant === idx ? 1 : 0.45,
+                  borderColor: siteVariant === idx ? d.hex : "transparent",
+                }}
               >
                 <span
                   className="h-2 w-2 rounded-full"
@@ -119,8 +154,8 @@ const SneakerSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
           className="flex items-center justify-between text-[11px] tracking-[0.16em] uppercase text-white/40"
           style={{ fontFamily: "var(--font-mono)" }}
         >
+          <span>REAL PBR VARIANT TEXTURES</span>
           <span>DOUBLE-CLICK SHOE FOR WIREFRAME</span>
-          <span>SCROLL TO ROTATE</span>
         </div>
       </section>
 

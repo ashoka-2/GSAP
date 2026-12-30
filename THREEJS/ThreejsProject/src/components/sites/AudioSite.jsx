@@ -7,13 +7,13 @@ import React, { useRef } from "react";
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 const EQ_MODES = [
-  { name: "Flat", color: "#38BDF8", curve: "M 0 28 Q 70 26, 140 28 T 280 28" },
-  { name: "Spatial", color: "#3566EF", curve: "M 0 34 Q 70 8, 140 24 T 280 14" },
-  { name: "Sub", color: "#818CF8", curve: "M 0 10 Q 70 16, 140 34 T 280 40" },
+  { name: "Copper Warm", color: "#D49B54", curve: "M 0 28 Q 70 26, 140 28 T 280 28" },
+  { name: "Chrome Flat", color: "#C2C7D1", curve: "M 0 34 Q 70 8, 140 24 T 280 14" },
+  { name: "Analog Sub", color: "#E87E42", curve: "M 0 10 Q 70 16, 140 34 T 280 40" },
 ];
 
 /**
- * SONIC MONOLITH — Minimal acoustic hardware showcase over real BoomBox GLB.
+ * SONIC MONOLITH — Warm copper-charcoal mastering aesthetic matched to boombox.glb.
  */
 const AudioSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
   const rootRef = useRef(null);
@@ -59,8 +59,8 @@ const AudioSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
   return (
     <div
       ref={rootRef}
-      className="w-full text-[#EAF0F6]"
-      style={{ fontFamily: "var(--font-sans)" }}
+      className="w-full text-[#F2EDE6]"
+      style={{ fontFamily: "'Plus Jakarta Sans', var(--font-sans)" }}
     >
       <section className="flex min-h-screen flex-col justify-between px-8 pt-20 pb-10 md:px-16">
         <div
@@ -68,11 +68,11 @@ const AudioSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
           style={{ fontFamily: "var(--font-mono)" }}
         >
           <span>SONIC MONOLITH</span>
-          <span style={{ color: eq.color }}>192KHZ LOSSLESS</span>
+          <span style={{ color: eq.color }}>ANALOG MASTERING</span>
         </div>
 
-        <div className="my-auto max-w-[520px]">
-          <h1 className="sonic-h1 text-[52px] leading-[0.94] font-light tracking-[-0.04em] sm:text-[82px]">
+        <div className="my-auto max-w-[540px]">
+          <h1 className="sonic-h1 text-[52px] leading-[0.94] font-light tracking-[-0.04em] sm:text-[84px]">
             Pure{" "}
             <span
               className="italic font-normal"
@@ -91,12 +91,11 @@ const AudioSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
                   onSelectVariant(idx);
                   window.dispatchEvent(new CustomEvent("hero-ui-action"));
                 }}
-                className={`cursor-pointer border-b pb-1 text-[13px] transition-colors ${
-                  siteVariant === idx
-                    ? "border-current"
-                    : "border-transparent text-white/50 hover:text-white"
-                }`}
-                style={siteVariant === idx ? { color: m.color } : undefined}
+                className="cursor-pointer border-b pb-1 text-[13px] transition-colors"
+                style={{
+                  color: siteVariant === idx ? m.color : "rgba(242,237,230,0.48)",
+                  borderColor: siteVariant === idx ? m.color : "transparent",
+                }}
               >
                 {m.name}
               </button>
@@ -119,7 +118,7 @@ const AudioSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
           style={{ fontFamily: "var(--font-mono)" }}
         >
           <span>SCROLL TO ORBIT ACOUSTIC RIG</span>
-          <span>4HZ — 42KHZ</span>
+          <span>COPPER • CHROME • OBSIDIAN</span>
         </div>
       </section>
 

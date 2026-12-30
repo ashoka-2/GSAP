@@ -44,6 +44,7 @@ const App = () => {
   const [theme, setTheme] = useState("dark");
   const [activeEffectId, setActiveEffectId] = useState(EFFECTS[0].id);
   const [siteVariant, setSiteVariant] = useState(0);
+  const [stageGradientOverride, setStageGradientOverride] = useState(null);
 
   const stageRef = useRef(null);
   const siteScrollerRef = useRef(null);
@@ -61,6 +62,7 @@ const App = () => {
   const selectEffect = useCallback((id) => {
     setActiveEffectId(id);
     setSiteVariant(0);
+    setStageGradientOverride(null);
     scrollProgressRef.current = 0;
     if (siteScrollerRef.current) {
       siteScrollerRef.current.scrollTop = 0;
@@ -179,9 +181,11 @@ const App = () => {
     scrollProgressRef.current = el.scrollTop / maxScroll;
   }, []);
 
+  const activeBackground = stageGradientOverride || activeEffect.bgGradient;
+
   return (
     <div className="relative flex h-screen w-full bg-bg text-text">
-      <Leva hidden={!isDev || !showDebug} />
+      <Leva hidden={!isDev || !showDebug || Boolean(SiteComponent)} />
 
       <Sidebar
         effects={EFFECTS}
@@ -198,11 +202,7 @@ const App = () => {
       <main
         ref={stageRef}
         className="relative h-full min-w-0 flex-1 overflow-hidden bg-bg transition-[background] duration-500 ease-ui"
-        style={
-          activeEffect.bgGradient
-            ? { background: activeEffect.bgGradient }
-            : undefined
-        }
+        style={activeBackground ? { background: activeBackground } : undefined}
       >
         <div
           ref={cursorRingRef}
@@ -274,7 +274,7 @@ const App = () => {
           </div>
         )}
 
-        {isDev && (
+        {isDev && !SiteComponent && (
           <button
             type="button"
             className={`fixed right-4 bottom-4 z-1000 inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-pill border px-4 text-[14px] font-medium shadow-float transition-[background,transform] duration-150 ease-ui active:scale-[0.98] ${
@@ -294,7 +294,6 @@ const App = () => {
             onScroll={handleSiteScroll}
             className="relative h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
           >
-            {/* Sticky 3D WebGL stage */}
             <div className="sticky top-0 left-0 h-screen w-full">
               <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
                 <OrbitControls makeDefault enableDamping enableZoom={false} />
@@ -307,13 +306,13 @@ const App = () => {
               </Canvas>
             </div>
 
-            {/* Scrollable Awwwards Website Layers sitting over/after the hero */}
-            <div className="relative z-10 -mt-[100vh] pointer-events-none">
+            <div className="pointer-events-none relative z-10 -mt-[100vh]">
               <SiteComponent
                 key={activeEffect.id}
                 scrollerRef={siteScrollerRef}
                 siteVariant={siteVariant}
                 onSelectVariant={setSiteVariant}
+                onStageGradientChange={setStageGradientOverride}
               />
             </div>
           </div>

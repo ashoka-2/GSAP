@@ -1,10 +1,9 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import gsap from "gsap";
-import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useInteractive3D } from "../../hooks/useInteractive3D.js";
+import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
@@ -44,27 +43,21 @@ const SONIC_FRAGMENT = /* glsl */ `
 `;
 
 const EQ_PRESETS = [
-  { color: "#38bdf8", freq: 3.5 },
-  { color: "#3566ef", freq: 5.2 },
-  { color: "#818cf8", freq: 2.2 },
+  { color: "#d49b54", freq: 3.5 },
+  { color: "#c2c7d1", freq: 5.2 },
+  { color: "#e87e42", freq: 2.2 },
 ];
 
 /**
- * SONIC MONOLITH 3D Scene — Real Khronos BoomBox GLB + GLSL Acoustic Wave Field.
+ * SONIC MONOLITH 3D Scene — BoomBox GLB matched to obsidian, chrome & warm copper cones.
  */
 const AudioHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const { modelScale, wireframe, showField } = useControls("Sonic BoomBox GLB", {
-    modelScale: { value: 3.9, min: 1.5, max: 6, step: 0.1, label: "Model Size" },
-    showField: { value: true, label: "Sound Field" },
-    wireframe: { value: false, label: "Wireframe" },
-  });
-
   const preset = EQ_PRESETS[siteVariant % EQ_PRESETS.length];
   const boxRef = useRef();
   const fieldMatRef = useRef();
   const shockRef = useRef({ value: 0 });
 
-  const { animRef, bindInteractions, triggerClick } = useInteractive3D({
+  const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
     clickSpin: Math.PI * 0.45,
     onClickAction: () => {
       gsap.fromTo(
@@ -129,32 +122,26 @@ const AudioHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
   return (
     <group position={[1.4, -0.05, 0]}>
       <StudioEnvironment accent={preset.color} intensity={1.35} />
-      <pointLight position={[2, 2.5, 3]} intensity={18} color={preset.color} />
+      <pointLight position={[2, 2.5, 3]} intensity={16} color={preset.color} />
 
-      {showField && (
-        <mesh geometry={fieldGeo} position={[0, 0, -1.4]}>
-          <shaderMaterial
-            ref={fieldMatRef}
-            vertexShader={SONIC_VERTEX}
-            fragmentShader={SONIC_FRAGMENT}
-            uniforms={fieldUniforms}
-            transparent
-            depthWrite={false}
-          />
-        </mesh>
-      )}
+      <mesh geometry={fieldGeo} position={[0, 0, -1.4]}>
+        <shaderMaterial
+          ref={fieldMatRef}
+          vertexShader={SONIC_VERTEX}
+          fragmentShader={SONIC_FRAGMENT}
+          uniforms={fieldUniforms}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
 
       <Float speed={1.6} rotationIntensity={0.05} floatIntensity={0.22}>
         <group ref={boxRef} rotation={[0.1, Math.PI - 0.35, 0]} {...bindInteractions}>
-          <NormalizedModel
-            url="/models/boombox.glb"
-            targetSize={modelScale}
-            wireframe={wireframe}
-          />
+          <NormalizedModel url="/models/boombox.glb" targetSize={3.9} />
         </group>
       </Float>
 
-      <Sparkles count={38} scale={[6, 5, 4]} size={2} speed={0.35} color={preset.color} />
+      <Sparkles count={32} scale={[6, 5, 4]} size={1.9} speed={0.35} color={preset.color} />
     </group>
   );
 };

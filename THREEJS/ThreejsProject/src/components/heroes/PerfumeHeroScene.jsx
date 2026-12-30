@@ -1,9 +1,8 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useInteractive3D } from "../../hooks/useInteractive3D.js";
+import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
@@ -28,7 +27,7 @@ const CAUSTIC_FRAGMENT = /* glsl */ `
     float c2 = cos(p.y * 7.0 - uTime * 1.2 + cos(p.x * 9.0 + uTime));
     float caustic = smoothstep(0.2, 0.95, (c1 * c2) * 0.5 + 0.5);
     float fade = smoothstep(0.95, 0.15, r);
-    float alpha = caustic * fade * (0.22 + uHover * 0.28);
+    float alpha = caustic * fade * (0.2 + uHover * 0.25);
 
     gl_FragColor = vec4(uColor, alpha);
     #include <tonemapping_fragment>
@@ -36,23 +35,17 @@ const CAUSTIC_FRAGMENT = /* glsl */ `
   }
 `;
 
-const ACCENTS = ["#e5a96d", "#e3a6d1", "#c8b28e"];
+const PETAL_ACCENTS = ["#b5566e", "#768f73", "#a87e65"];
 
 /**
- * MAISON LUMIÈRE 3D Scene — Real Khronos GlassVaseFlowers GLB + GLSL Caustic Light Field.
+ * MAISON LUMIÈRE 3D Scene — Real GlassVaseFlowers GLB matched to alabaster & blush botanicals.
  */
 const PerfumeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const { modelScale, wireframe, showCaustics } = useControls("Maison Glass GLB", {
-    modelScale: { value: 4.1, min: 1.5, max: 6, step: 0.1, label: "Model Size" },
-    showCaustics: { value: true, label: "Caustic Light" },
-    wireframe: { value: false, label: "Wireframe" },
-  });
-
-  const accent = ACCENTS[siteVariant % ACCENTS.length];
+  const accent = PETAL_ACCENTS[siteVariant % PETAL_ACCENTS.length];
   const modelRef = useRef();
   const causticMatRef = useRef();
 
-  const { animRef, bindInteractions, triggerClick } = useInteractive3D({
+  const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
     clickSpin: Math.PI * 0.45,
   });
 
@@ -103,37 +96,31 @@ const PerfumeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
 
   return (
     <group position={[1.4, -0.1, 0]}>
-      <StudioEnvironment accent={accent} intensity={1.4} />
-      <pointLight position={[2, 3, 3]} intensity={18} color={accent} />
+      <StudioEnvironment accent="#fff7f5" intensity={1.4} />
+      <pointLight position={[2, 3, 3]} intensity={14} color="#fff5f2" />
 
       <Float speed={1.4} rotationIntensity={0.05} floatIntensity={0.22}>
         <group ref={modelRef} {...bindInteractions}>
-          <NormalizedModel
-            url="/models/glass_vase.glb"
-            targetSize={modelScale}
-            wireframe={wireframe}
-          />
+          <NormalizedModel url="/models/glass_vase.glb" targetSize={4.2} />
         </group>
       </Float>
 
-      {showCaustics && (
-        <mesh
-          geometry={causticGeo}
-          position={[0, -1.75, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-        >
-          <shaderMaterial
-            ref={causticMatRef}
-            vertexShader={CAUSTIC_VERTEX}
-            fragmentShader={CAUSTIC_FRAGMENT}
-            uniforms={causticUniforms}
-            transparent
-            depthWrite={false}
-          />
-        </mesh>
-      )}
+      <mesh
+        geometry={causticGeo}
+        position={[0, -1.75, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <shaderMaterial
+          ref={causticMatRef}
+          vertexShader={CAUSTIC_VERTEX}
+          fragmentShader={CAUSTIC_FRAGMENT}
+          uniforms={causticUniforms}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
 
-      <Sparkles count={42} scale={[6, 5, 4]} size={1.8} speed={0.25} color={accent} />
+      <Sparkles count={30} scale={[6, 5, 4]} size={1.6} speed={0.2} color={accent} />
     </group>
   );
 };

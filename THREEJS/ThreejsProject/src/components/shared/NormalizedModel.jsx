@@ -1,20 +1,24 @@
 import { useGLTF } from "@react-three/drei";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 
 /**
  * Loads a GLB/GLTF model, clones it safely, centers its bounding box at origin,
- * and normalizes its largest dimension to `targetSize`.
+ * normalizes its largest dimension to `targetSize`, and supports KHR_materials_variants.
  */
-const NormalizedModel = ({ url, targetSize = 3.6, wireframe = false }) => {
-  const { scene } = useGLTF(url);
+const NormalizedModel = ({
+  url,
+  targetSize = 3.6,
+  wireframe = false,
+  variantIndex = null,
+}) => {
+  const gltf = useGLTF(url);
 
   const { clonedScene, scale, offset } = useMemo(() => {
-    const copy = scene.clone(true);
+    const copy = gltf.scene.clone(true);
     copy.traverse((obj) => {
       if (obj.isMesh && obj.material) {
-        obj.material = obj.material.clone();
-        obj.material.wireframe = wireframe;
+        obj.userData.originalMaterial = obj.material;
       }
     });
 
@@ -32,7 +36,56 @@ const NormalizedModel = ({ url, targetSize = 3.6, wireframe = false }) => {
       scale: normScale,
       offset: [-center.x * normScale, -center.y * normScale, -center.z * normScale],
     };
-  }, [scene, targetSize, wireframe]);
+  }, [gltf.scene, targetSize]);
+
+  useEffect(() => {
+    let active = true;
+
+    const applyVariant = async () => {
+      const parser = gltf.parser;
+      const tasks = [];
+
+      clonedScene.traverse((obj) => {
+        if (!obj.isMesh) return;
+
+        const ext = obj.userData?.gltfExtensions?.KHR_materials_variants;
+        if (
+          variantIndex !== null &&
+          ext?.mappings &&
+          parser &&
+          typeof parser.getDependency === "function"
+        ) {
+          const match = ext.mappings.find(
+            (m) => Array.isArray(m.variants) && m.variants.includes(variantIndex)
+          );
+          if (match) {
+            tasks.push(
+              parser.getDependency("material", match.material).then((mat) => {
+                if (!active || !mat) return;
+                const clonedMat = mat.clone();
+                clonedMat.wireframe = wireframe;
+                obj.material = clonedMat;
+              })
+            );
+            return;
+          }
+        }
+
+        if (obj.userData.originalMaterial) {
+          const baseMat = obj.userData.originalMaterial.clone();
+          baseMat.wireframe = wireframe;
+          obj.material = baseMat;
+        }
+      });
+
+      await Promise.all(tasks);
+    };
+
+    applyVariant();
+    return () => {
+      active = false;
+    };
+  }, [clonedScene, gltf.parser, variantIndex, wireframe]);
 
   return (
     <group position={offset} scale={scale}>
