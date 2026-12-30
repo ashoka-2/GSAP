@@ -20,6 +20,7 @@ import LiquidTextShaderEffect from "../components/effects/LiquidTextShaderEffect
 import ScrollSceneJourneyEffect from "../components/effects/ScrollSceneJourneyEffect.jsx";
 import MuseumDioramaScene from "../components/effects/MuseumDioramaScene.jsx";
 import CoffeeHeroScene from "../components/heroes/CoffeeHeroScene.jsx";
+import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
 
 export const EFFECTS = [
   {
@@ -217,5 +218,33 @@ export const EFFECTS = [
       ],
     },
     component: CoffeeHeroScene,
+  },
+  {
+    id: "hero-juice",
+    name: "Cold-Pressed Juice Hero",
+    category: "Hero",
+    description: "Citrus elixir hero with liquid droplets & shader wave",
+    usesScroll: false,
+    bgGradient:
+      "radial-gradient(circle at 72% 45%, #165936 0%, #152b1a 50%, #09120c 100%)",
+    hero: {
+      eyebrow: "SOLARIS ELIXIR • COLD-PRESSED BOTANICALS",
+      title: "Raw citrus,",
+      accentTitle: "pressed alive.",
+      subtitle:
+        "Hydraulic cold-pressed blood orange, wild yuzu, and ceremonial green botanicals bottled within 4 hours of harvest.",
+      accent: "#ff6b2b",
+      variants: ["Blood Orange", "Matcha Yuzu", "Ruby Hibiscus"],
+      primaryCta: "Taste Fresh",
+      secondaryCta: "Nutrition Lab",
+      ctaFeedback: "6-pack chilled crate queued",
+      secondaryFeedback: "100% raw • 0g added sugar verified",
+      metrics: [
+        { value: "4h", label: "Farm-to-Bottle" },
+        { value: "0g", label: "Added Sugar" },
+        { value: "HPP", label: "Cold Pressure" },
+      ],
+    },
+    component: JuiceHeroScene,
   },
 ];
