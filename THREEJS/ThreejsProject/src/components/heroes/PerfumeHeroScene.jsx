@@ -1,191 +1,139 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useInteractive3D } from "../../hooks/useInteractive3D.js";
+import NormalizedModel from "../shared/NormalizedModel.jsx";
+import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
-const EXTRACT_COLORS = ["#d48b4b", "#c87840", "#e6b87d"];
+const CAUSTIC_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const CAUSTIC_FRAGMENT = /* glsl */ `
+  uniform float uTime;
+  uniform vec3 uColor;
+  uniform float uHover;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 p = (vUv - vec2(0.5)) * 2.0;
+    float r = length(p);
+    float c1 = sin(p.x * 8.0 + uTime * 1.4 + sin(p.y * 6.0 - uTime));
+    float c2 = cos(p.y * 7.0 - uTime * 1.2 + cos(p.x * 9.0 + uTime));
+    float caustic = smoothstep(0.2, 0.95, (c1 * c2) * 0.5 + 0.5);
+    float fade = smoothstep(0.95, 0.15, r);
+    float alpha = caustic * fade * (0.22 + uHover * 0.28);
+
+    gl_FragColor = vec4(uColor, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+const ACCENTS = ["#e5a96d", "#e3a6d1", "#c8b28e"];
 
 /**
- * Real 3D Faceted Crystal Perfume Flacon (octagonal cut glass + inner essence + brass collar + prisms).
+ * MAISON LUMIÈRE 3D Scene — Real Khronos GlassVaseFlowers GLB + GLSL Caustic Light Field.
  */
 const PerfumeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const {
-    crystalCount,
-    iridescence,
-    goldColor,
-    flaconScale,
-  } = useControls("Maison Flacon 3D", {
-    crystalCount: { value: 12, min: 4, max: 24, step: 1, label: "Facet Prisms" },
-    iridescence: { value: 0.9, min: 0, max: 1, step: 0.05, label: "Iridescence" },
-    goldColor: { value: "#e0b07a", label: "Brass Collar" },
-    flaconScale: { value: 1.05, min: 0.6, max: 1.5, step: 0.02, label: "Scale" },
+  const { modelScale, wireframe, showCaustics } = useControls("Maison Glass GLB", {
+    modelScale: { value: 4.1, min: 1.5, max: 6, step: 0.1, label: "Model Size" },
+    showCaustics: { value: true, label: "Caustic Light" },
+    wireframe: { value: false, label: "Wireframe" },
   });
 
-  const essenceColor = EXTRACT_COLORS[siteVariant % EXTRACT_COLORS.length];
-  const flaconRef = useRef();
-  const capRef = useRef();
-  const prismsRef = useRef();
+  const accent = ACCENTS[siteVariant % ACCENTS.length];
+  const modelRef = useRef();
+  const causticMatRef = useRef();
 
   const { animRef, bindInteractions, triggerClick } = useInteractive3D({
     clickSpin: Math.PI * 0.45,
-    onClickAction: () => {
-      if (capRef.current) {
-        gsap.fromTo(
-          capRef.current.position,
-          { y: 2.22 },
-          { y: 1.72, duration: 0.85, ease: "elastic.out(1, 0.5)" }
-        );
-      }
-    },
   });
 
   useEffect(() => {
-    const onUiAction = () => {
-      triggerClick();
-    };
+    const onUiAction = () => triggerClick();
     window.addEventListener("hero-ui-action", onUiAction);
     return () => window.removeEventListener("hero-ui-action", onUiAction);
   }, [triggerClick]);
 
-  const glassGeo = useMemo(() => new THREE.CylinderGeometry(1.02, 0.86, 2.55, 8), []);
-  const liquidGeo = useMemo(() => new THREE.CylinderGeometry(0.84, 0.72, 1.85, 8), []);
-  const collarGeo = useMemo(() => new THREE.CylinderGeometry(0.38, 0.42, 0.38, 24), []);
-  const capGeo = useMemo(() => new THREE.OctahedronGeometry(0.55, 0), []);
-  const prismGeo = useMemo(() => new THREE.OctahedronGeometry(0.22, 0), []);
+  const causticGeo = useMemo(() => new THREE.PlaneGeometry(6.5, 6.5), []);
+  useEffect(() => () => causticGeo.dispose(), [causticGeo]);
 
-  useEffect(() => {
-    return () => {
-      glassGeo.dispose();
-      liquidGeo.dispose();
-      collarGeo.dispose();
-      capGeo.dispose();
-      prismGeo.dispose();
-    };
-  }, [glassGeo, liquidGeo, collarGeo, capGeo, prismGeo]);
+  const [causticUniforms] = useState(() => ({
+    uTime: { value: 0 },
+    uHover: { value: 0 },
+    uColor: { value: new THREE.Color(accent) },
+  }));
 
-  const prisms = useMemo(
-    () =>
-      Array.from({ length: crystalCount }, (_, i) => {
-        const angle = (i / crystalCount) * Math.PI * 2;
-        const r = 2.3 + (i % 3) * 0.5;
-        return {
-          key: i,
-          pos: [Math.cos(angle) * r, ((i % 4) - 1.5) * 0.85, Math.sin(angle) * r],
-          scale: 0.65 + (i % 3) * 0.25,
-        };
-      }),
-    [crystalCount]
-  );
-
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const inter = animRef.current;
+    const t = state.clock.elapsedTime;
     const scrollP = scrollProgressRef ? scrollProgressRef.current : 0;
-    const alpha = 1 - Math.exp(-7 * delta);
+    const alpha = 1 - Math.exp(-6 * delta);
 
-    if (prismsRef.current) {
-      prismsRef.current.rotation.y +=
-        delta * (0.28 + inter.hover * 0.35 + inter.clickPulse * 1.6);
-      prismsRef.current.children.forEach((child, idx) => {
-        child.rotation.x += delta * (0.3 + idx * 0.04);
-        child.rotation.y += delta * 0.25;
-      });
+    if (causticMatRef.current) {
+      causticMatRef.current.uniforms.uTime.value = t;
+      causticMatRef.current.uniforms.uHover.value = inter.hover;
+      causticMatRef.current.uniforms.uColor.value.set(accent);
     }
 
-    if (flaconRef.current) {
-      const editionBoost = 1 + siteVariant * 0.05;
+    if (modelRef.current) {
+      modelRef.current.rotation.y = THREE.MathUtils.lerp(
+        modelRef.current.rotation.y,
+        0.35 + scrollP * Math.PI * 2.0 + inter.pointerX * 0.35 * inter.hover + inter.spinY,
+        alpha
+      );
+      modelRef.current.rotation.x = THREE.MathUtils.lerp(
+        modelRef.current.rotation.x,
+        0.1 + scrollP * 0.3 - inter.pointerY * 0.2 * inter.hover,
+        alpha
+      );
       const targetScale =
-        flaconScale *
-        editionBoost *
-        (1 + inter.hover * 0.07 + inter.clickPulse * 0.1 + inter.doubleClickBurst * 0.24);
-      const next = THREE.MathUtils.lerp(flaconRef.current.scale.x, targetScale, alpha);
-      flaconRef.current.scale.setScalar(next);
-
-      flaconRef.current.rotation.y = THREE.MathUtils.lerp(
-        flaconRef.current.rotation.y,
-        0.4 + scrollP * 2.5 + inter.pointerX * 0.35 * inter.hover + inter.spinY,
-        alpha
-      );
-      flaconRef.current.rotation.x = THREE.MathUtils.lerp(
-        flaconRef.current.rotation.x,
-        0.12 - inter.pointerY * 0.16 * inter.hover,
-        alpha
-      );
+        1 + inter.hover * 0.08 + inter.clickPulse * 0.12 + inter.doubleClickBurst * 0.24;
+      const next = THREE.MathUtils.lerp(modelRef.current.scale.x, targetScale, alpha);
+      modelRef.current.scale.setScalar(next);
     }
   });
 
   return (
-    <group position={[1.95, -0.1, 0]}>
-      <pointLight position={[2.5, 3, 3.5]} intensity={24} color={goldColor} />
-      <pointLight position={[-2.5, -1.5, 2]} intensity={10} color="#dca0e8" />
+    <group position={[1.4, -0.1, 0]}>
+      <StudioEnvironment accent={accent} intensity={1.4} />
+      <pointLight position={[2, 3, 3]} intensity={18} color={accent} />
 
-      <Float speed={1.5} rotationIntensity={0.06} floatIntensity={0.25}>
-        <group
-          ref={flaconRef}
-          rotation={[0.12, 0.4, 0]}
-          scale={flaconScale}
-          {...bindInteractions}
-        >
-          {/* Inner smoked-amber fragrance essence */}
-          <mesh geometry={liquidGeo} position={[0, -0.18, 0]}>
-            <meshPhysicalMaterial
-              color={essenceColor}
-              emissive={essenceColor}
-              emissiveIntensity={0.25}
-              roughness={0.1}
-              clearcoat={1}
-            />
-          </mesh>
-
-          {/* Outer faceted cut-crystal bottle */}
-          <mesh geometry={glassGeo}>
-            <meshPhysicalMaterial
-              color="#fff5eb"
-              roughness={0.08}
-              metalness={0.06}
-              iridescence={iridescence}
-              clearcoat={1}
-              transparent
-              opacity={0.38}
-            />
-          </mesh>
-
-          {/* Burnished brass atomizer collar */}
-          <mesh geometry={collarGeo} position={[0, 1.38, 0]}>
-            <meshStandardMaterial color={goldColor} metalness={0.92} roughness={0.18} />
-          </mesh>
-
-          {/* Faceted crystal cap */}
-          <mesh ref={capRef} geometry={capGeo} position={[0, 1.72, 0]} scale={[0.9, 1.15, 0.9]}>
-            <meshPhysicalMaterial
-              color={goldColor}
-              roughness={0.1}
-              metalness={0.25}
-              iridescence={iridescence}
-              transparent
-              opacity={0.85}
-            />
-          </mesh>
+      <Float speed={1.4} rotationIntensity={0.05} floatIntensity={0.22}>
+        <group ref={modelRef} {...bindInteractions}>
+          <NormalizedModel
+            url="/models/glass_vase.glb"
+            targetSize={modelScale}
+            wireframe={wireframe}
+          />
         </group>
       </Float>
 
-      <group ref={prismsRef}>
-        {prisms.map((p) => (
-          <mesh key={p.key} geometry={prismGeo} position={p.pos} scale={p.scale}>
-            <meshPhysicalMaterial
-              color={goldColor}
-              roughness={0.08}
-              iridescence={iridescence}
-              transparent
-              opacity={0.78}
-            />
-          </mesh>
-        ))}
-      </group>
+      {showCaustics && (
+        <mesh
+          geometry={causticGeo}
+          position={[0, -1.75, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <shaderMaterial
+            ref={causticMatRef}
+            vertexShader={CAUSTIC_VERTEX}
+            fragmentShader={CAUSTIC_FRAGMENT}
+            uniforms={causticUniforms}
+            transparent
+            depthWrite={false}
+          />
+        </mesh>
+      )}
 
-      <Sparkles count={56} scale={[6, 6, 4]} size={2} speed={0.25} color={goldColor} />
+      <Sparkles count={42} scale={[6, 5, 4]} size={1.8} speed={0.25} color={accent} />
     </group>
   );
 };
