@@ -21,6 +21,7 @@ import ScrollSceneJourneyEffect from "../components/effects/ScrollSceneJourneyEf
 import MuseumDioramaScene from "../components/effects/MuseumDioramaScene.jsx";
 import CoffeeHeroScene from "../components/heroes/CoffeeHeroScene.jsx";
 import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
+import MobileHeroScene from "../components/heroes/MobileHeroScene.jsx";
 
 export const EFFECTS = [
   {
@@ -246,5 +247,33 @@ export const EFFECTS = [
       ],
     },
     component: JuiceHeroScene,
+  },
+  {
+    id: "hero-mobile",
+    name: "Flagship Mobile Hero",
+    category: "Hero",
+    description: "3D titanium smartphone launch with live finish swap",
+    usesScroll: false,
+    bgGradient:
+      "radial-gradient(circle at 72% 45%, #1d3670 0%, #0d1629 52%, #070a12 100%)",
+    hero: {
+      eyebrow: "AETHER PHONE X • GRADE 5 TITANIUM",
+      title: "Precision carved,",
+      accentTitle: "zero bezel.",
+      subtitle:
+        "Aerospace titanium unibody paired with a 120Hz micro-OLED glass canvas and neural spatial optics.",
+      accent: "#3566ef",
+      variants: ["Natural Titanium", "Cobalt Blue", "Obsidian"],
+      primaryCta: "Pre-order Now",
+      secondaryCta: "Keynote Tour",
+      ctaFeedback: "Titanium reservation priority locked",
+      secondaryFeedback: "360° hardware inspection active",
+      metrics: [
+        { value: "120Hz", label: "Pro OLED" },
+        { value: "5nm", label: "Neural NPU" },
+        { value: "168g", label: "Grade 5 Ti" },
+      ],
+    },
+    component: MobileHeroScene,
   },
 ];
