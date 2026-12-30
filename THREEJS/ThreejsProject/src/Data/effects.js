@@ -12,6 +12,7 @@ import SphereGlobeEffect from "../components/effects/SphereGlobeEffect.jsx";
 import ParticleVortexEffect from "../components/effects/ParticleVortexEffect.jsx";
 import OrigamiFoldEffect from "../components/effects/OrigamiFoldEffect.jsx";
 import CurvedShowcaseEffect from "../components/effects/CurvedShowcaseEffect.jsx";
+import ImageMorphEffect from "../components/effects/ImageMorphEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -125,5 +126,13 @@ export const EFFECTS = [
     description: "Vertex-bent panoramic panels with pointer parallax",
     usesScroll: false,
     component: CurvedShowcaseEffect,
+  },
+  {
+    id: "image-morph",
+    name: "Noise Image Morph",
+    category: "Shader",
+    description: "GLSL noise crossfade with GSAP click transitions",
+    usesScroll: false,
+    component: ImageMorphEffect,
   },
 ];
