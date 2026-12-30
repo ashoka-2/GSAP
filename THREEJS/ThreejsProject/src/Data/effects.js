@@ -18,6 +18,7 @@ import DepthParallaxEffect from "../components/effects/DepthParallaxEffect.jsx";
 import KineticTextEffect from "../components/effects/KineticTextEffect.jsx";
 import LiquidTextShaderEffect from "../components/effects/LiquidTextShaderEffect.jsx";
 import ScrollSceneJourneyEffect from "../components/effects/ScrollSceneJourneyEffect.jsx";
+import MuseumDioramaScene from "../components/effects/MuseumDioramaScene.jsx";
 
 export const EFFECTS = [
   {
@@ -179,5 +180,13 @@ export const EFFECTS = [
     description: "Full 3D spline world moving smoothly on scroll",
     usesScroll: true,
     component: ScrollSceneJourneyEffect,
+  },
+  {
+    id: "museum-diorama",
+    name: "Museum Diorama Stage",
+    category: "Scene",
+    description: "Interactive 3D gallery with click-to-feature pedestals",
+    usesScroll: false,
+    component: MuseumDioramaScene,
   },
 ];
