@@ -13,7 +13,7 @@ const EQ_MODES = [
 ];
 
 /**
- * SONIC MONOLITH — Warm copper-charcoal mastering aesthetic matched to boombox.glb.
+ * SONIC MONOLITH — Pure Plus Jakarta Sans typography matched to boombox.glb.
  */
 const AudioSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
   const rootRef = useRef(null);
@@ -74,12 +74,7 @@ const AudioSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
         <div className="my-auto max-w-[540px]">
           <h1 className="sonic-h1 text-[52px] leading-[0.94] font-light tracking-[-0.04em] sm:text-[84px]">
             Pure{" "}
-            <span
-              className="italic font-normal"
-              style={{ fontFamily: "var(--font-serif)", color: eq.color }}
-            >
-              resonance.
-            </span>
+            <span style={{ color: eq.color }}>resonance.</span>
           </h1>
 
           <div className="pointer-events-auto mt-8 flex items-center gap-6">

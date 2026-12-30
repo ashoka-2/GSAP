@@ -8,18 +8,18 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 const CHAPTERS = [
   { index: "01", label: "First Flush", line: "Quiet steep, stone-milled." },
-  { index: "02", label: "Porcelain", line: "Translucent kiln craft." },
+  { index: "02", label: "Stoneware", line: "Hand-thrown clay craft." },
   { index: "03", label: "78°C Ceremony", line: "Held in stillness." },
 ];
 
 const TEA_NOTES = [
-  { name: "Uji Matcha", accent: "#5D7A4C", note: "Jade umami • 78°C" },
-  { name: "Hojicha", accent: "#9B643D", note: "Toasted twig • 90°C" },
+  { name: "Uji Matcha", accent: "#4E6B40", note: "Jade umami • 78°C" },
+  { name: "Hojicha", accent: "#8C5633", note: "Toasted twig • 90°C" },
   { name: "Gyokuro", accent: "#6B6150", note: "Shade-grown • 60°C" },
 ];
 
 /**
- * KŌHĪ — Light sunlit porcelain & celadon editorial site matched to tea_cup.glb.
+ * KŌHĪ — Pure Instrument Serif + warm ceramic linen matched to Poly Haven tea_set_01.
  */
 const CoffeeSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
   const rootRef = useRef(null);
@@ -99,9 +99,9 @@ const CoffeeSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
             className="kohi-h1 text-[62px] leading-[0.88] font-normal tracking-[-0.02em] sm:text-[94px]"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Quiet{" "}
+            Quiet steep,{" "}
             <span className="italic" style={{ color: active.accent }}>
-              steep.
+              warm clay.
             </span>
           </h1>
 
@@ -130,8 +130,8 @@ const CoffeeSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
           className="flex items-center justify-between text-[11px] tracking-[0.16em] uppercase text-[#1C1915]/45"
           style={{ fontFamily: "var(--font-mono)" }}
         >
-          <span>SCROLL TO ORBIT PORCELAIN</span>
-          <span>DRAG • CLICK • DOUBLE-CLICK</span>
+          <span>SCROLL TO ROTATE TEA SET</span>
+          <span>CLICK TO INSPECT</span>
         </div>
       </section>
 

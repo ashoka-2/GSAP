@@ -13,7 +13,7 @@ const BLENDS = [
 ];
 
 /**
- * SOLARIS — Glacial mineral & steel aesthetic matched to WaterBottle.glb.
+ * SOLARIS — Clean Plus Jakarta Sans typography matched to WaterBottle.glb.
  */
 const JuiceSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
   const rootRef = useRef(null);
@@ -80,13 +80,8 @@ const JuiceSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
 
         <div className="my-auto max-w-[540px]">
           <h1 className="solaris-h1 text-[52px] leading-[0.94] font-light tracking-[-0.04em] sm:text-[84px]">
-            Pure{" "}
-            <span
-              className="italic font-normal"
-              style={{ fontFamily: "var(--font-serif)", color: active.hex }}
-            >
-              mineral.
-            </span>
+            Pure mineral{" "}
+            <span style={{ color: active.hex }}>hydration.</span>
           </h1>
 
           <div className="pointer-events-auto mt-10 flex items-center gap-6">

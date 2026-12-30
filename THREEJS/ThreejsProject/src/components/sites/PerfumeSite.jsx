@@ -19,7 +19,7 @@ const MOODS = [
 ];
 
 /**
- * MAISON LUMIÈRE — Gallery-light alabaster & blush editorial site matched to glass_vase.glb.
+ * MAISON LUMIÈRE — Pure Instrument Serif editorial typography matched to glass_vase.glb.
  */
 const PerfumeSite = ({ scrollerRef, siteVariant, onSelectVariant }) => {
   const rootRef = useRef(null);

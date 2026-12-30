@@ -1,71 +1,23 @@
-import { Float, Sparkles } from "@react-three/drei";
+import { ContactShadows } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import gsap from "gsap";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
-const SONIC_VERTEX = /* glsl */ `
-  uniform float uTime;
-  uniform float uFreq;
-  uniform float uShock;
-  varying vec2 vUv;
-
-  void main() {
-    vUv = uv;
-    vec3 pos = position;
-    float d = length(uv - vec2(0.5)) * 2.0;
-    pos.z += sin(d * uFreq * 4.0 - uTime * 4.0) * (0.06 + uShock * 0.22) * (1.0 - smoothstep(0.4, 1.0, d));
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-  }
-`;
-
-const SONIC_FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform float uFreq;
-  uniform vec3 uColor;
-  uniform float uHover;
-  varying vec2 vUv;
-
-  void main() {
-    float d = length(vUv - vec2(0.5)) * 2.0;
-    float wave = sin(d * uFreq * 5.0 - uTime * 4.5) * 0.5 + 0.5;
-    float ring = smoothstep(0.08, 0.0, abs(wave - 0.5));
-    float mask = smoothstep(0.98, 0.2, d);
-    float alpha = ring * mask * (0.32 + uHover * 0.35);
-
-    gl_FragColor = vec4(uColor, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-
-const EQ_PRESETS = [
-  { color: "#d49b54", freq: 3.5 },
-  { color: "#c2c7d1", freq: 5.2 },
-  { color: "#e87e42", freq: 2.2 },
-];
+const EQ_COLORS = ["#d49b54", "#c2c7d1", "#e87e42"];
 
 /**
- * SONIC MONOLITH 3D Scene — BoomBox GLB matched to obsidian, chrome & warm copper cones.
+ * SONIC MONOLITH 3D Scene — Clean Khronos BoomBox GLB with ContactShadows (no particles).
  */
 const AudioHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const preset = EQ_PRESETS[siteVariant % EQ_PRESETS.length];
+  const accent = EQ_COLORS[siteVariant % EQ_COLORS.length];
   const boxRef = useRef();
-  const fieldMatRef = useRef();
-  const shockRef = useRef({ value: 0 });
 
   const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
-    clickSpin: Math.PI * 0.45,
-    onClickAction: () => {
-      gsap.fromTo(
-        shockRef.current,
-        { value: 1.4 },
-        { value: 0, duration: 0.9, ease: "elastic.out(1, 0.5)" }
-      );
-    },
+    clickSpin: Math.PI * 0.25,
+    doubleClickBurstScale: 0,
   });
 
   useEffect(() => {
@@ -74,74 +26,42 @@ const AudioHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
     return () => window.removeEventListener("hero-ui-action", onUiAction);
   }, [triggerClick]);
 
-  const fieldGeo = useMemo(() => new THREE.PlaneGeometry(6.5, 6.5, 48, 48), []);
-  useEffect(() => () => fieldGeo.dispose(), [fieldGeo]);
-
-  const [fieldUniforms] = useState(() => ({
-    uTime: { value: 0 },
-    uFreq: { value: preset.freq },
-    uShock: { value: 0 },
-    uHover: { value: 0 },
-    uColor: { value: new THREE.Color(preset.color) },
-  }));
-
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const inter = animRef.current;
-    const t = state.clock.elapsedTime;
     const scrollP = scrollProgressRef ? scrollProgressRef.current : 0;
     const alpha = 1 - Math.exp(-6 * delta);
 
-    if (fieldMatRef.current) {
-      fieldMatRef.current.uniforms.uTime.value = t;
-      fieldMatRef.current.uniforms.uFreq.value = preset.freq;
-      fieldMatRef.current.uniforms.uShock.value = shockRef.current.value;
-      fieldMatRef.current.uniforms.uHover.value = inter.hover;
-      fieldMatRef.current.uniforms.uColor.value.set(preset.color);
-    }
-
     if (boxRef.current) {
-      const beat = Math.sin(t * 4.2) * 0.018;
-      const targetScale =
-        1 + beat + inter.hover * 0.08 + inter.clickPulse * 0.12 + inter.doubleClickBurst * 0.24;
-      const next = THREE.MathUtils.lerp(boxRef.current.scale.x, targetScale, alpha);
-      boxRef.current.scale.setScalar(next);
-
       boxRef.current.rotation.y = THREE.MathUtils.lerp(
         boxRef.current.rotation.y,
-        Math.PI - 0.35 + scrollP * Math.PI * 2.0 + inter.pointerX * 0.35 * inter.hover + inter.spinY,
+        Math.PI - 0.35 + scrollP * Math.PI * 1.2 + inter.pointerX * 0.25 * inter.hover + inter.spinY,
         alpha
       );
       boxRef.current.rotation.x = THREE.MathUtils.lerp(
         boxRef.current.rotation.x,
-        0.1 - inter.pointerY * 0.2 * inter.hover,
+        0.1 - inter.pointerY * 0.14 * inter.hover,
         alpha
       );
     }
   });
 
   return (
-    <group position={[1.4, -0.05, 0]}>
-      <StudioEnvironment accent={preset.color} intensity={1.35} />
-      <pointLight position={[2, 2.5, 3]} intensity={16} color={preset.color} />
+    <group position={[1.4, -0.1, 0]}>
+      <StudioEnvironment accent={accent} intensity={1.4} />
+      <pointLight position={[2, 2.5, 3]} intensity={14} color={accent} />
 
-      <mesh geometry={fieldGeo} position={[0, 0, -1.4]}>
-        <shaderMaterial
-          ref={fieldMatRef}
-          vertexShader={SONIC_VERTEX}
-          fragmentShader={SONIC_FRAGMENT}
-          uniforms={fieldUniforms}
-          transparent
-          depthWrite={false}
-        />
-      </mesh>
+      <group ref={boxRef} rotation={[0.1, Math.PI - 0.35, 0]} {...bindInteractions}>
+        <NormalizedModel url="/models/boombox.glb" targetSize={3.9} />
+      </group>
 
-      <Float speed={1.6} rotationIntensity={0.05} floatIntensity={0.22}>
-        <group ref={boxRef} rotation={[0.1, Math.PI - 0.35, 0]} {...bindInteractions}>
-          <NormalizedModel url="/models/boombox.glb" targetSize={3.9} />
-        </group>
-      </Float>
-
-      <Sparkles count={32} scale={[6, 5, 4]} size={1.9} speed={0.35} color={preset.color} />
+      <ContactShadows
+        position={[0, -1.85, 0]}
+        opacity={0.48}
+        scale={7}
+        blur={2.4}
+        far={4}
+        color="#080605"
+      />
     </group>
   );
 };

@@ -12,30 +12,30 @@ const WATCH_THEMES = [
     label: "Surgical White",
     accent: "#DC2626",
     code: "CALIBER 01 // STEEL",
-    bg: "radial-gradient(circle at 72% 45%, #242A36 0%, #101319 55%, #07080B 100%)",
+    bg: "#12151C",
   },
   {
     label: "Midnight Gold",
     accent: "#F4B856",
     code: "CALIBER 02 // 18K GOLD",
-    bg: "radial-gradient(circle at 72% 45%, #3B2B14 0%, #14100B 55%, #080705 100%)",
+    bg: "#15110B",
   },
   {
     label: "Commerce Green",
     accent: "#4D9A58",
     code: "CALIBER 03 // EMERALD",
-    bg: "radial-gradient(circle at 72% 45%, #16331D 0%, #0B180E 55%, #060B07 100%)",
+    bg: "#0D1810",
   },
   {
     label: "Khronos Red",
     accent: "#E03E3E",
     code: "CALIBER 04 // RACING",
-    bg: "radial-gradient(circle at 72% 45%, #3D1214 0%, #14090A 55%, #090506 100%)",
+    bg: "#180B0C",
   },
 ];
 
 /**
- * CHRONO — Real KHR_materials_variants switching synchronized with stage gradient & GSAP.
+ * CHRONO — Clean Plus Jakarta Sans + real KHR_materials_variants synchronized to watch.glb.
  */
 const MobileSite = ({
   scrollerRef,
@@ -123,13 +123,8 @@ const MobileSite = ({
 
         <div className="my-auto max-w-[540px]">
           <h1 className="chrono-h1 text-[52px] leading-[0.94] font-light tracking-[-0.04em] sm:text-[84px]">
-            Time, milled{" "}
-            <span
-              className="italic font-normal"
-              style={{ fontFamily: "var(--font-serif)", color: mode.accent }}
-            >
-              in silence.
-            </span>
+            Precision{" "}
+            <span style={{ color: mode.accent }}>caliber.</span>
           </h1>
 
           <div className="pointer-events-auto mt-10 flex flex-wrap items-center gap-6">

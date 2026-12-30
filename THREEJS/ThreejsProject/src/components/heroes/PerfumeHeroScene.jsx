@@ -1,52 +1,20 @@
-import { Float, Sparkles } from "@react-three/drei";
+import { ContactShadows } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useInteractive3DBase } from "../../hooks/useInteractive3D.js";
 import NormalizedModel from "../shared/NormalizedModel.jsx";
 import StudioEnvironment from "../shared/StudioEnvironment.jsx";
 
-const CAUSTIC_VERTEX = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const CAUSTIC_FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform vec3 uColor;
-  uniform float uHover;
-  varying vec2 vUv;
-
-  void main() {
-    vec2 p = (vUv - vec2(0.5)) * 2.0;
-    float r = length(p);
-    float c1 = sin(p.x * 8.0 + uTime * 1.4 + sin(p.y * 6.0 - uTime));
-    float c2 = cos(p.y * 7.0 - uTime * 1.2 + cos(p.x * 9.0 + uTime));
-    float caustic = smoothstep(0.2, 0.95, (c1 * c2) * 0.5 + 0.5);
-    float fade = smoothstep(0.95, 0.15, r);
-    float alpha = caustic * fade * (0.2 + uHover * 0.25);
-
-    gl_FragColor = vec4(uColor, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-
-const PETAL_ACCENTS = ["#b5566e", "#768f73", "#a87e65"];
-
 /**
- * MAISON LUMIÈRE 3D Scene — Real GlassVaseFlowers GLB matched to alabaster & blush botanicals.
+ * MAISON LUMIÈRE 3D Scene — Clean Khronos GlassVaseFlowers GLB with ContactShadows.
  */
-const PerfumeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
-  const accent = PETAL_ACCENTS[siteVariant % PETAL_ACCENTS.length];
+const PerfumeHeroScene = ({ scrollProgressRef }) => {
   const modelRef = useRef();
-  const causticMatRef = useRef();
 
   const { animRef, bindInteractions, triggerClick } = useInteractive3DBase({
-    clickSpin: Math.PI * 0.45,
+    clickSpin: Math.PI * 0.25,
+    doubleClickBurstScale: 0,
   });
 
   useEffect(() => {
@@ -55,72 +23,42 @@ const PerfumeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
     return () => window.removeEventListener("hero-ui-action", onUiAction);
   }, [triggerClick]);
 
-  const causticGeo = useMemo(() => new THREE.PlaneGeometry(6.5, 6.5), []);
-  useEffect(() => () => causticGeo.dispose(), [causticGeo]);
-
-  const [causticUniforms] = useState(() => ({
-    uTime: { value: 0 },
-    uHover: { value: 0 },
-    uColor: { value: new THREE.Color(accent) },
-  }));
-
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const inter = animRef.current;
-    const t = state.clock.elapsedTime;
     const scrollP = scrollProgressRef ? scrollProgressRef.current : 0;
     const alpha = 1 - Math.exp(-6 * delta);
-
-    if (causticMatRef.current) {
-      causticMatRef.current.uniforms.uTime.value = t;
-      causticMatRef.current.uniforms.uHover.value = inter.hover;
-      causticMatRef.current.uniforms.uColor.value.set(accent);
-    }
 
     if (modelRef.current) {
       modelRef.current.rotation.y = THREE.MathUtils.lerp(
         modelRef.current.rotation.y,
-        0.35 + scrollP * Math.PI * 2.0 + inter.pointerX * 0.35 * inter.hover + inter.spinY,
+        0.3 + scrollP * Math.PI * 1.2 + inter.pointerX * 0.25 * inter.hover + inter.spinY,
         alpha
       );
       modelRef.current.rotation.x = THREE.MathUtils.lerp(
         modelRef.current.rotation.x,
-        0.1 + scrollP * 0.3 - inter.pointerY * 0.2 * inter.hover,
+        0.08 + scrollP * 0.2 - inter.pointerY * 0.14 * inter.hover,
         alpha
       );
-      const targetScale =
-        1 + inter.hover * 0.08 + inter.clickPulse * 0.12 + inter.doubleClickBurst * 0.24;
-      const next = THREE.MathUtils.lerp(modelRef.current.scale.x, targetScale, alpha);
-      modelRef.current.scale.setScalar(next);
     }
   });
 
   return (
-    <group position={[1.4, -0.1, 0]}>
-      <StudioEnvironment accent="#fff7f5" intensity={1.4} />
+    <group position={[1.4, -0.15, 0]}>
+      <StudioEnvironment accent="#fff7f5" intensity={1.45} />
       <pointLight position={[2, 3, 3]} intensity={14} color="#fff5f2" />
 
-      <Float speed={1.4} rotationIntensity={0.05} floatIntensity={0.22}>
-        <group ref={modelRef} {...bindInteractions}>
-          <NormalizedModel url="/models/glass_vase.glb" targetSize={4.2} />
-        </group>
-      </Float>
+      <group ref={modelRef} rotation={[0.08, 0.3, 0]} {...bindInteractions}>
+        <NormalizedModel url="/models/glass_vase.glb" targetSize={4.2} />
+      </group>
 
-      <mesh
-        geometry={causticGeo}
-        position={[0, -1.75, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-      >
-        <shaderMaterial
-          ref={causticMatRef}
-          vertexShader={CAUSTIC_VERTEX}
-          fragmentShader={CAUSTIC_FRAGMENT}
-          uniforms={causticUniforms}
-          transparent
-          depthWrite={false}
-        />
-      </mesh>
-
-      <Sparkles count={30} scale={[6, 5, 4]} size={1.6} speed={0.2} color={accent} />
+      <ContactShadows
+        position={[0, -2.05, 0]}
+        opacity={0.38}
+        scale={7}
+        blur={2.4}
+        far={4}
+        color="#362429"
+      />
     </group>
   );
 };

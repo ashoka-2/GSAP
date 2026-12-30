@@ -20,16 +20,16 @@ import LiquidTextShaderEffect from "../components/effects/LiquidTextShaderEffect
 import ScrollSceneJourneyEffect from "../components/effects/ScrollSceneJourneyEffect.jsx";
 import MuseumDioramaScene from "../components/effects/MuseumDioramaScene.jsx";
 import CoffeeHeroScene from "../components/heroes/CoffeeHeroScene.jsx";
-import CoffeeSite from "../components/sites/CoffeeSite.jsx";
 import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
-import JuiceSite from "../components/sites/JuiceSite.jsx";
 import MobileHeroScene from "../components/heroes/MobileHeroScene.jsx";
-import MobileSite from "../components/sites/MobileSite.jsx";
 import PerfumeHeroScene from "../components/heroes/PerfumeHeroScene.jsx";
-import PerfumeSite from "../components/sites/PerfumeSite.jsx";
 import SneakerHeroScene from "../components/heroes/SneakerHeroScene.jsx";
-import SneakerSite from "../components/sites/SneakerSite.jsx";
 import AudioHeroScene from "../components/heroes/AudioHeroScene.jsx";
+import CoffeeSite from "../components/sites/CoffeeSite.jsx";
+import JuiceSite from "../components/sites/JuiceSite.jsx";
+import MobileSite from "../components/sites/MobileSite.jsx";
+import PerfumeSite from "../components/sites/PerfumeSite.jsx";
+import SneakerSite from "../components/sites/SneakerSite.jsx";
 import AudioSite from "../components/sites/AudioSite.jsx";
 
 export const EFFECTS = [
@@ -39,6 +39,7 @@ export const EFFECTS = [
     category: "Layout",
     description: "Rotating radial fan of image planes",
     usesScroll: false,
+    orbitPreset: "orbit",
     component: FanGroup,
   },
   {
@@ -47,6 +48,7 @@ export const EFFECTS = [
     category: "Shader",
     description: "Wind-driven fabric waves with fold shading",
     usesScroll: false,
+    orbitPreset: "flat",
     component: ClothWaveEffect,
   },
   {
@@ -55,6 +57,7 @@ export const EFFECTS = [
     category: "Shader",
     description: "Hover-reactive water ripples & UV refraction",
     usesScroll: false,
+    orbitPreset: "flat",
     component: LiquidRippleEffect,
   },
   {
@@ -63,6 +66,7 @@ export const EFFECTS = [
     category: "Scroll",
     description: "Helical 3D image spiral driven by scroll",
     usesScroll: true,
+    orbitPreset: "orbit",
     component: ScrollSpiralEffect,
   },
   {
@@ -71,6 +75,7 @@ export const EFFECTS = [
     category: "Scroll",
     description: "Infinite rail that bends & warps with scroll speed",
     usesScroll: true,
+    orbitPreset: "flat",
     component: ScrollSkewGalleryEffect,
   },
   {
@@ -79,6 +84,7 @@ export const EFFECTS = [
     category: "Scroll",
     description: "Perspective Z-corridor gliding through stacked cards",
     usesScroll: true,
+    orbitPreset: "flat",
     component: ScrollDepthStackEffect,
   },
   {
@@ -87,6 +93,7 @@ export const EFFECTS = [
     category: "Shader",
     description: "Chromatic channel split, slice jitter & scanlines",
     usesScroll: false,
+    orbitPreset: "flat",
     component: GlitchSplitEffect,
   },
   {
@@ -95,6 +102,7 @@ export const EFFECTS = [
     category: "Layout",
     description: "Multi-tier 360-degree carousel with hover focus",
     usesScroll: false,
+    orbitPreset: "orbit",
     component: CylinderRingEffect,
   },
   {
@@ -103,6 +111,7 @@ export const EFFECTS = [
     category: "Geometry",
     description: "UV-sliced 3D tile grid with wave flip & explode",
     usesScroll: false,
+    orbitPreset: "flat",
     component: MosaicTilesEffect,
   },
   {
@@ -111,6 +120,7 @@ export const EFFECTS = [
     category: "Geometry",
     description: "Multi-textured 6-face cubes tumbling in waves",
     usesScroll: false,
+    orbitPreset: "flat",
     component: CubeGalleryEffect,
   },
   {
@@ -119,6 +129,7 @@ export const EFFECTS = [
     category: "Layout",
     description: "Evenly distributed spherical constellation of images",
     usesScroll: false,
+    orbitPreset: "orbit",
     component: SphereGlobeEffect,
   },
   {
@@ -127,6 +138,7 @@ export const EFFECTS = [
     category: "Shader",
     description: "Image sampled as GPU particles swirling in 3D",
     usesScroll: false,
+    orbitPreset: "flat",
     component: ParticleVortexEffect,
   },
   {
@@ -135,6 +147,7 @@ export const EFFECTS = [
     category: "Geometry",
     description: "Hinged image strips folding in 3D concertina motion",
     usesScroll: false,
+    orbitPreset: "flat",
     component: OrigamiFoldEffect,
   },
   {
@@ -143,6 +156,7 @@ export const EFFECTS = [
     category: "Shader",
     description: "Vertex-bent panoramic panels with pointer parallax",
     usesScroll: false,
+    orbitPreset: "flat",
     component: CurvedShowcaseEffect,
   },
   {
@@ -151,6 +165,7 @@ export const EFFECTS = [
     category: "Shader",
     description: "GLSL noise crossfade with GSAP click transitions",
     usesScroll: false,
+    orbitPreset: "flat",
     component: ImageMorphEffect,
   },
   {
@@ -159,6 +174,7 @@ export const EFFECTS = [
     category: "Shader",
     description: "Sticky metaball SDF portal revealing a hidden layer",
     usesScroll: false,
+    orbitPreset: "flat",
     component: GooeyEffect,
   },
   {
@@ -167,6 +183,7 @@ export const EFFECTS = [
     category: "Geometry",
     description: "Foreground over background with 3D parallax & Z-split",
     usesScroll: false,
+    orbitPreset: "flat",
     component: DepthParallaxEffect,
   },
   {
@@ -175,6 +192,7 @@ export const EFFECTS = [
     category: "Text",
     description: "Counter-rotating 3D text rings around core imagery",
     usesScroll: false,
+    orbitPreset: "orbit",
     component: KineticTextEffect,
   },
   {
@@ -183,6 +201,7 @@ export const EFFECTS = [
     category: "Text",
     description: "Refractive chrome typography with click cycling",
     usesScroll: false,
+    orbitPreset: "flat",
     component: LiquidTextShaderEffect,
   },
   {
@@ -191,6 +210,7 @@ export const EFFECTS = [
     category: "Scene",
     description: "Full 3D spline world moving smoothly on scroll",
     usesScroll: true,
+    orbitPreset: "flat",
     component: ScrollSceneJourneyEffect,
   },
   {
@@ -199,16 +219,16 @@ export const EFFECTS = [
     category: "Scene",
     description: "Interactive 3D gallery with click-to-feature pedestals",
     usesScroll: false,
+    orbitPreset: "orbit",
     component: MuseumDioramaScene,
   },
   {
     id: "hero-coffee",
     name: "KŌHĪ Tea Atelier",
     category: "Hero",
-    description: "Porcelain teacup GLB on sunlit stone + celadon GSAP",
+    description: "Poly Haven ceramic tea set GLTF on warm stone",
     usesScroll: false,
-    bgGradient:
-      "linear-gradient(135deg, #EAE3D5 0%, #D9D2C3 55%, #C8C1B1 100%)",
+    bgGradient: "#EAE3D5",
     siteComponent: CoffeeSite,
     component: CoffeeHeroScene,
   },
@@ -216,10 +236,9 @@ export const EFFECTS = [
     id: "hero-juice",
     name: "SOLARIS Botanicals",
     category: "Hero",
-    description: "Brushed steel bottle GLB + glacial mineral halo",
+    description: "Khronos steel bottle GLB on mineral teal stage",
     usesScroll: false,
-    bgGradient:
-      "radial-gradient(circle at 72% 42%, #194A48 0%, #0D2627 55%, #071416 100%)",
+    bgGradient: "#0E2424",
     siteComponent: JuiceSite,
     component: JuiceHeroScene,
   },
@@ -227,10 +246,9 @@ export const EFFECTS = [
     id: "hero-mobile",
     name: "CHRONO Horology",
     category: "Hero",
-    description: "Watch GLB with 4 real KHR material variants & GSAP",
+    description: "Khronos watch GLB with 4 KHR material variants",
     usesScroll: false,
-    bgGradient:
-      "radial-gradient(circle at 72% 45%, #242A36 0%, #101319 55%, #07080B 100%)",
+    bgGradient: "#12151C",
     siteComponent: MobileSite,
     component: MobileHeroScene,
   },
@@ -238,10 +256,9 @@ export const EFFECTS = [
     id: "hero-perfume",
     name: "Maison Lumière",
     category: "Hero",
-    description: "Crystal vase GLB on gallery alabaster & blush mist",
+    description: "Khronos crystal vase GLB on warm gallery plaster",
     usesScroll: false,
-    bgGradient:
-      "radial-gradient(circle at 72% 42%, #EFE2DF 0%, #E2D5CF 55%, #CFC1BA 100%)",
+    bgGradient: "#EFE4E1",
     siteComponent: PerfumeSite,
     component: PerfumeHeroScene,
   },
@@ -249,10 +266,9 @@ export const EFFECTS = [
     id: "hero-sneaker",
     name: "VORTEX 09 Runner",
     category: "Hero",
-    description: "Sneaker GLB with 3 real KHR colorway variants",
+    description: "Khronos sneaker GLB with 3 KHR colorway variants",
     usesScroll: false,
-    bgGradient:
-      "radial-gradient(circle at 72% 45%, #1A2447 0%, #0C101E 55%, #06080E 100%)",
+    bgGradient: "#0E1322",
     siteComponent: SneakerSite,
     component: SneakerHeroScene,
   },
@@ -260,10 +276,9 @@ export const EFFECTS = [
     id: "hero-audio",
     name: "Sonic Monolith",
     category: "Hero",
-    description: "BoomBox GLB on warm copper-charcoal mastering stage",
+    description: "Khronos BoomBox GLB on warm obsidian studio",
     usesScroll: false,
-    bgGradient:
-      "radial-gradient(circle at 72% 45%, #302317 0%, #141210 55%, #090807 100%)",
+    bgGradient: "#14110E",
     siteComponent: AudioSite,
     component: AudioHeroScene,
   },

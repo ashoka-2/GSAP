@@ -182,6 +182,7 @@ const App = () => {
   }, []);
 
   const activeBackground = stageGradientOverride || activeEffect.bgGradient;
+  const isFlatOrbit = activeEffect.orbitPreset === "flat";
 
   return (
     <div className="relative flex h-screen w-full bg-bg text-text">
@@ -269,7 +270,7 @@ const App = () => {
             <span>
               {activeEffect.usesScroll
                 ? "Scroll to move • Hover • Click • Double-Click"
-                : "Hover • Click • Double-Click • Drag to orbit"}
+                : "Hover • Click • Double-Click"}
             </span>
           </div>
         )}
@@ -296,7 +297,18 @@ const App = () => {
           >
             <div className="sticky top-0 left-0 h-screen w-full">
               <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
-                <OrbitControls makeDefault enableDamping enableZoom={false} />
+                {/* Tightly constrained orbit on Hero sites: user cannot pan, zoom, or drag model out of composition */}
+                <OrbitControls
+                  makeDefault
+                  enableDamping
+                  dampingFactor={0.05}
+                  enablePan={false}
+                  enableZoom={false}
+                  minPolarAngle={Math.PI / 2 - 0.25}
+                  maxPolarAngle={Math.PI / 2 + 0.15}
+                  minAzimuthAngle={-0.38}
+                  maxAzimuthAngle={0.38}
+                />
                 <Experience
                   activeEffectId={activeEffectId}
                   images={images}
@@ -321,7 +333,15 @@ const App = () => {
             <OrbitControls
               makeDefault
               enableDamping
+              dampingFactor={0.05}
+              enablePan={false}
               enableZoom={!activeEffect.usesScroll}
+              minDistance={5}
+              maxDistance={16}
+              minPolarAngle={isFlatOrbit ? Math.PI * 0.35 : Math.PI * 0.18}
+              maxPolarAngle={isFlatOrbit ? Math.PI * 0.65 : Math.PI * 0.82}
+              minAzimuthAngle={isFlatOrbit ? -0.45 : -Infinity}
+              maxAzimuthAngle={isFlatOrbit ? 0.45 : Infinity}
             />
             <Experience activeEffectId={activeEffectId} images={images} />
           </Canvas>
