@@ -14,6 +14,7 @@ import OrigamiFoldEffect from "../components/effects/OrigamiFoldEffect.jsx";
 import CurvedShowcaseEffect from "../components/effects/CurvedShowcaseEffect.jsx";
 import ImageMorphEffect from "../components/effects/ImageMorphEffect.jsx";
 import GooeyEffect from "../components/effects/GooeyEffect.jsx";
+import DepthParallaxEffect from "../components/effects/DepthParallaxEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -143,5 +144,13 @@ export const EFFECTS = [
     description: "Sticky metaball SDF portal revealing a hidden layer",
     usesScroll: false,
     component: GooeyEffect,
+  },
+  {
+    id: "depth-parallax",
+    name: "Layered Depth Diorama",
+    category: "Geometry",
+    description: "Foreground over background with 3D parallax & Z-split",
+    usesScroll: false,
+    component: DepthParallaxEffect,
   },
 ];
