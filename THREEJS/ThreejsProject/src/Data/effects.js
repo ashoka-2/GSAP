@@ -13,6 +13,7 @@ import ParticleVortexEffect from "../components/effects/ParticleVortexEffect.jsx
 import OrigamiFoldEffect from "../components/effects/OrigamiFoldEffect.jsx";
 import CurvedShowcaseEffect from "../components/effects/CurvedShowcaseEffect.jsx";
 import ImageMorphEffect from "../components/effects/ImageMorphEffect.jsx";
+import GooeyEffect from "../components/effects/GooeyEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -134,5 +135,13 @@ export const EFFECTS = [
     description: "GLSL noise crossfade with GSAP click transitions",
     usesScroll: false,
     component: ImageMorphEffect,
+  },
+  {
+    id: "gooey-reveal",
+    name: "Gooey Blob Reveal",
+    category: "Shader",
+    description: "Sticky metaball SDF portal revealing a hidden layer",
+    usesScroll: false,
+    component: GooeyEffect,
   },
 ];
