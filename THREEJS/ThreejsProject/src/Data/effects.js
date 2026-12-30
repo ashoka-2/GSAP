@@ -6,6 +6,7 @@ import ScrollSkewGalleryEffect from "../components/effects/ScrollSkewGalleryEffe
 import ScrollDepthStackEffect from "../components/effects/ScrollDepthStackEffect.jsx";
 import GlitchSplitEffect from "../components/effects/GlitchSplitEffect.jsx";
 import CylinderRingEffect from "../components/effects/CylinderRingEffect.jsx";
+import MosaicTilesEffect from "../components/effects/MosaicTilesEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -71,5 +72,13 @@ export const EFFECTS = [
     description: "Multi-tier 360-degree carousel with hover focus",
     usesScroll: false,
     component: CylinderRingEffect,
+  },
+  {
+    id: "mosaic-tiles",
+    name: "Voxel Mosaic Explosion",
+    category: "Geometry",
+    description: "UV-sliced 3D tile grid with wave flip & explode",
+    usesScroll: false,
+    component: MosaicTilesEffect,
   },
 ];

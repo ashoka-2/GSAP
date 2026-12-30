@@ -1,0 +1,146 @@
+import { useTexture } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useControls } from "leva";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { images as defaultImages } from "../../Data/Images.js";
+
+/**
+ * Reusable UV-sliced 3D mosaic tile grid that breathes, flips, and explodes in space.
+ */
+const MosaicTilesEffect = ({ images = defaultImages }) => {
+  const {
+    imageIndex,
+    gridSize,
+    explosionDepth,
+    waveSpeed,
+    tileFlip,
+    gap,
+    planeWidth,
+    planeHeight,
+  } = useControls("Mosaic Explosion Controls", {
+    imageIndex: {
+      value: 3,
+      min: 0,
+      max: Math.max(0, images.length - 1),
+      step: 1,
+      label: "Image Index",
+    },
+    gridSize: { value: 6, min: 2, max: 12, step: 1, label: "Grid N x N" },
+    explosionDepth: {
+      value: 1.8,
+      min: 0,
+      max: 5,
+      step: 0.1,
+      label: "Explode Z",
+    },
+    waveSpeed: { value: 1.6, min: 0, max: 5, step: 0.1, label: "Wave Speed" },
+    tileFlip: { value: 0.85, min: 0, max: Math.PI, step: 0.05, label: "Tile Flip" },
+    gap: { value: 0.04, min: 0, max: 0.25, step: 0.01, label: "Tile Gap" },
+    planeWidth: { value: 4.4, min: 2, max: 7, step: 0.1, label: "Width" },
+    planeHeight: { value: 5.2, min: 2, max: 7, step: 0.1, label: "Height" },
+  });
+
+  const texture = useTexture(images[imageIndex % images.length]);
+  const groupRef = useRef();
+  const [hovered, setHovered] = useState(false);
+  const hoverAmountRef = useRef(0);
+
+  const tiles = useMemo(() => {
+    const tileW = planeWidth / gridSize;
+    const tileH = planeHeight / gridSize;
+    const result = [];
+
+    for (let row = 0; row < gridSize; row++) {
+      for (let col = 0; col < gridSize; col++) {
+        const geo = new THREE.PlaneGeometry(
+          Math.max(tileW - gap, 0.05),
+          Math.max(tileH - gap, 0.05)
+        );
+        const uv = geo.attributes.uv;
+        const u0 = col / gridSize;
+        const u1 = (col + 1) / gridSize;
+        const v0 = row / gridSize;
+        const v1 = (row + 1) / gridSize;
+
+        for (let i = 0; i < uv.count; i++) {
+          const u = uv.getX(i);
+          const v = uv.getY(i);
+          uv.setXY(i, u0 + u * (u1 - u0), v0 + v * (v1 - v0));
+        }
+        uv.needsUpdate = true;
+
+        const baseX = (col + 0.5 - gridSize / 2) * tileW;
+        const baseY = (row + 0.5 - gridSize / 2) * tileH;
+        const dist = Math.hypot(baseX, baseY);
+
+        result.push({
+          key: `${row}-${col}`,
+          geometry: geo,
+          baseX,
+          baseY,
+          dist,
+          phase: (col + row) * 0.45,
+        });
+      }
+    }
+
+    return result;
+  }, [gridSize, planeWidth, planeHeight, gap]);
+
+  useEffect(() => {
+    return () => {
+      tiles.forEach((tile) => tile.geometry.dispose());
+    };
+  }, [tiles]);
+
+  useFrame((state, delta) => {
+    const group = groupRef.current;
+    if (!group) return;
+
+    hoverAmountRef.current = THREE.MathUtils.lerp(
+      hoverAmountRef.current,
+      hovered ? 1 : 0,
+      1 - Math.exp(-6 * delta)
+    );
+
+    const t = state.clock.elapsedTime * waveSpeed;
+    const pulse = (Math.sin(t) * 0.5 + 0.5) * 0.65 + hoverAmountRef.current * 0.85;
+
+    group.children.forEach((child, idx) => {
+      const tile = tiles[idx];
+      if (!tile) return;
+
+      const localWave = Math.sin(t - tile.dist * 0.9 + tile.phase) * 0.5 + 0.5;
+      const spread = 1 + pulse * 0.25;
+      const z = (localWave * 0.6 + hoverAmountRef.current * 0.6) * explosionDepth;
+
+      child.position.set(tile.baseX * spread, tile.baseY * spread, z);
+      child.rotation.set(
+        Math.sin(t + tile.phase) * tileFlip * 0.4,
+        localWave * tileFlip,
+        0
+      );
+    });
+  });
+
+  return (
+    <group
+      ref={groupRef}
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
+    >
+      {tiles.map((tile) => (
+        <mesh
+          key={tile.key}
+          geometry={tile.geometry}
+          position={[tile.baseX, tile.baseY, 0]}
+        >
+          <meshStandardMaterial map={texture} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
+export default MosaicTilesEffect;
