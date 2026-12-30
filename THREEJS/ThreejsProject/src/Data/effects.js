@@ -8,6 +8,7 @@ import GlitchSplitEffect from "../components/effects/GlitchSplitEffect.jsx";
 import CylinderRingEffect from "../components/effects/CylinderRingEffect.jsx";
 import MosaicTilesEffect from "../components/effects/MosaicTilesEffect.jsx";
 import CubeGalleryEffect from "../components/effects/CubeGalleryEffect.jsx";
+import SphereGlobeEffect from "../components/effects/SphereGlobeEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -89,5 +90,13 @@ export const EFFECTS = [
     description: "Multi-textured 6-face cubes tumbling in waves",
     usesScroll: false,
     component: CubeGalleryEffect,
+  },
+  {
+    id: "sphere-globe",
+    name: "Fibonacci Globe",
+    category: "Layout",
+    description: "Evenly distributed spherical constellation of images",
+    usesScroll: false,
+    component: SphereGlobeEffect,
   },
 ];
