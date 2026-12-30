@@ -2,7 +2,7 @@ import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 
@@ -153,15 +153,12 @@ const CoffeeHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
     []
   );
 
-  const cremaUniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uSwirl: { value: swirlSpeed },
-      uCremaColor: { value: new THREE.Color(cremaTint) },
-      uRoastColor: { value: new THREE.Color(variantRoasts[0]) },
-    }),
-    []
-  );
+  const [cremaUniforms] = useState(() => ({
+    uTime: { value: 0 },
+    uSwirl: { value: swirlSpeed },
+    uCremaColor: { value: new THREE.Color(cremaTint) },
+    uRoastColor: { value: new THREE.Color(variantRoasts[0]) },
+  }));
 
   useFrame((state, delta) => {
     const inter = animRef.current;

@@ -1,113 +1,109 @@
 import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useInteractive3D } from "../../hooks/useInteractive3D.js";
-import ShaderImagePlane from "../shared/ShaderImagePlane.jsx";
 
-const LIQUID_VERTEX = /* glsl */ `
-  uniform float uTime;
-  uniform float uWave;
-  uniform float uHover;
-  uniform float uPulse;
-
-  varying vec2 vUv;
-
-  void main() {
-    vUv = uv;
-    vec3 pos = position;
-    float ripple = sin(uv.x * 7.0 + uTime * 2.4) * cos(uv.y * 6.0 - uTime * 2.0);
-    pos.z += ripple * (uWave + uHover * 0.14 + uPulse * 0.22);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-  }
-`;
-
-const LIQUID_FRAGMENT = /* glsl */ `
-  uniform sampler2D uTexture;
-  uniform vec3 uTint;
-  uniform float uTime;
-  uniform float uHover;
-
-  varying vec2 vUv;
-
-  void main() {
-    vec2 uv = vUv + vec2(sin(vUv.y * 10.0 + uTime * 2.5), cos(vUv.x * 10.0 - uTime * 2.0)) * 0.008 * uHover;
-    vec4 tex = texture2D(uTexture, clamp(uv, 0.001, 0.999));
-    vec3 col = mix(tex.rgb, tex.rgb * (0.85 + uTint * 0.4), 0.25);
-
-    gl_FragColor = vec4(col, tex.a);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-
-const FLAVOR_COLORS = ["#ff6b2b", "#d6e239", "#e83e68"];
+const FLAVOR_THEMES = [
+  { color: "#ff5c2b", glow: "#ff9b42" },
+  { color: "#b7d938", glow: "#e3f56b" },
+  { color: "#e6396b", glow: "#ff7aa2" },
+];
 
 /**
- * Reusable Cold-Pressed Juice Hero 3D scene with liquid shader, floating droplets, and GSAP controls.
+ * Real 3D Procedural Frosted Glass Bottle (LatheGeometry) + Inner Liquid Core + Citrus Droplets.
  */
-const JuiceHeroScene = () => {
-  const [flavorIdx, setFlavorIdx] = useState(0);
-
+const JuiceHeroScene = ({ scrollProgressRef, siteVariant = 0 }) => {
   const {
     dropletCount,
     orbitSpeed,
-    waveStrength,
-    glossiness,
-    cardScale,
-  } = useControls("Juice Elixir Hero", {
+    glassRoughness,
+    bottleScale,
+  } = useControls("Juice 3D Bottle", {
     dropletCount: { value: 18, min: 6, max: 32, step: 1, label: "Droplets" },
-    orbitSpeed: { value: 0.45, min: -2, max: 2, step: 0.05, label: "Swirl Speed" },
-    waveStrength: { value: 0.12, min: 0, max: 0.5, step: 0.02, label: "Liquid Wave" },
-    glossiness: { value: 0.1, min: 0, max: 0.8, step: 0.02, label: "Droplet Rough" },
-    cardScale: { value: 1, min: 0.6, max: 1.5, step: 0.02, label: "Hero Scale" },
+    orbitSpeed: { value: 0.48, min: -2, max: 2, step: 0.04, label: "Orbit Speed" },
+    glassRoughness: { value: 0.14, min: 0.02, max: 0.5, step: 0.02, label: "Frost" },
+    bottleScale: { value: 1.05, min: 0.6, max: 1.5, step: 0.02, label: "Bottle Scale" },
   });
 
-  const activeColor = FLAVOR_COLORS[flavorIdx % FLAVOR_COLORS.length];
+  const activeFlavor = FLAVOR_THEMES[siteVariant % FLAVOR_THEMES.length];
+  const bottleRef = useRef();
+  const capRef = useRef();
   const dropletsRef = useRef();
-  const cardGroupRef = useRef();
 
   const { animRef, bindInteractions, triggerClick } = useInteractive3D({
-    clickSpin: Math.PI * 0.35,
+    clickSpin: Math.PI * 0.45,
+    onClickAction: () => {
+      if (capRef.current) {
+        gsap.fromTo(
+          capRef.current.position,
+          { y: 2.32 },
+          { y: 1.98, duration: 0.7, ease: "bounce.out" }
+        );
+      }
+    },
   });
 
   useEffect(() => {
-    const onUiAction = (event) => {
-      const action = event.detail?.actionType || "";
-      if (action.startsWith("variant:")) {
-        const idx = Number(action.split(":")[1]);
-        if (!Number.isNaN(idx)) setFlavorIdx(idx);
-      }
+    const onUiAction = () => {
       triggerClick();
     };
     window.addEventListener("hero-ui-action", onUiAction);
     return () => window.removeEventListener("hero-ui-action", onUiAction);
   }, [triggerClick]);
 
-  const dropGeo = useMemo(() => new THREE.SphereGeometry(0.18, 24, 24), []);
-  const sliceGeo = useMemo(() => new THREE.TorusGeometry(0.45, 0.06, 16, 32), []);
+  const bottleGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.0, -1.7),
+      new THREE.Vector2(0.86, -1.7),
+      new THREE.Vector2(0.92, -1.55),
+      new THREE.Vector2(0.92, 0.55),
+      new THREE.Vector2(0.68, 1.15),
+      new THREE.Vector2(0.36, 1.52),
+      new THREE.Vector2(0.36, 1.95),
+      new THREE.Vector2(0.42, 1.98),
+      new THREE.Vector2(0.32, 1.98),
+      new THREE.Vector2(0.3, 1.5),
+    ];
+    return new THREE.LatheGeometry(pts, 48);
+  }, []);
+
+  const liquidGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.0, -1.58),
+      new THREE.Vector2(0.82, -1.58),
+      new THREE.Vector2(0.82, 0.48),
+      new THREE.Vector2(0.62, 1.02),
+      new THREE.Vector2(0.0, 1.02),
+    ];
+    return new THREE.LatheGeometry(pts, 48);
+  }, []);
+
+  const capGeo = useMemo(() => new THREE.CylinderGeometry(0.41, 0.41, 0.36, 32), []);
+  const dropGeo = useMemo(() => new THREE.SphereGeometry(0.15, 20, 20), []);
+  const sliceGeo = useMemo(() => new THREE.TorusGeometry(0.42, 0.07, 14, 32), []);
 
   useEffect(() => {
     return () => {
+      bottleGeo.dispose();
+      liquidGeo.dispose();
+      capGeo.dispose();
       dropGeo.dispose();
       sliceGeo.dispose();
     };
-  }, [dropGeo, sliceGeo]);
+  }, [bottleGeo, liquidGeo, capGeo, dropGeo, sliceGeo]);
 
   const droplets = useMemo(
     () =>
       Array.from({ length: dropletCount }, (_, i) => {
         const angle = (i / dropletCount) * Math.PI * 2;
-        const r = 2.4 + (i % 3) * 0.55;
+        const r = 2.0 + (i % 3) * 0.55;
         return {
           key: i,
-          position: [
-            Math.cos(angle) * r,
-            ((i % 5) - 2) * 0.85,
-            Math.sin(angle) * r,
-          ],
-          scale: 0.55 + (i % 4) * 0.25,
+          pos: [Math.cos(angle) * r, ((i % 5) - 2) * 0.72, Math.sin(angle) * r],
+          scale: 0.55 + (i % 4) * 0.22,
           isSlice: i % 5 === 0,
         };
       }),
@@ -116,90 +112,101 @@ const JuiceHeroScene = () => {
 
   useFrame((state, delta) => {
     const inter = animRef.current;
+    const t = state.clock.elapsedTime;
+    const scrollP = scrollProgressRef ? scrollProgressRef.current : 0;
     const alpha = 1 - Math.exp(-7 * delta);
 
     if (dropletsRef.current) {
-      dropletsRef.current.rotation.y += delta * (orbitSpeed + inter.clickPulse * 2.0);
-      dropletsRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.6) * 0.12;
+      dropletsRef.current.rotation.y +=
+        delta * (orbitSpeed + inter.hover * 0.5 + inter.clickPulse * 2.2);
+      dropletsRef.current.rotation.z = Math.sin(t * 0.7) * 0.14;
     }
 
-    if (cardGroupRef.current) {
+    if (bottleRef.current) {
       const targetScale =
-        cardScale * (1 + inter.hover * 0.06 + inter.clickPulse * 0.14 + inter.doubleClickBurst * 0.25);
-      const next = THREE.MathUtils.lerp(cardGroupRef.current.scale.x, targetScale, alpha);
-      cardGroupRef.current.scale.setScalar(next);
-      cardGroupRef.current.rotation.y = THREE.MathUtils.lerp(
-        cardGroupRef.current.rotation.y,
-        -0.18 + inter.pointerX * 0.22 * inter.hover + inter.spinY,
+        bottleScale * (1 + inter.hover * 0.08 + inter.clickPulse * 0.12 + inter.doubleClickBurst * 0.26);
+      const next = THREE.MathUtils.lerp(bottleRef.current.scale.x, targetScale, alpha);
+      bottleRef.current.scale.setScalar(next);
+
+      bottleRef.current.rotation.y = THREE.MathUtils.lerp(
+        bottleRef.current.rotation.y,
+        -0.3 + scrollP * 2.8 + inter.pointerX * 0.35 * inter.hover + inter.spinY,
         alpha
       );
-      cardGroupRef.current.rotation.x = THREE.MathUtils.lerp(
-        cardGroupRef.current.rotation.x,
-        -inter.pointerY * 0.14 * inter.hover,
+      bottleRef.current.rotation.z = THREE.MathUtils.lerp(
+        bottleRef.current.rotation.z,
+        0.12 + scrollP * 0.2 - inter.pointerX * 0.12 * inter.hover,
+        alpha
+      );
+      bottleRef.current.rotation.x = THREE.MathUtils.lerp(
+        bottleRef.current.rotation.x,
+        -inter.pointerY * 0.16 * inter.hover,
         alpha
       );
     }
   });
 
-  const tintColor = useMemo(() => new THREE.Color(activeColor), [activeColor]);
-
   return (
-    <group position={[1.85, 0, 0]}>
-      <pointLight position={[2, 2.5, 3]} intensity={24} color={activeColor} />
-      <pointLight position={[-2, -2, 2]} intensity={10} color="#58f29e" />
+    <group position={[1.95, 0, 0]}>
+      <pointLight position={[2.5, 3, 3]} intensity={28} color={activeFlavor.glow} />
+      <pointLight position={[-2.5, -2, 2]} intensity={12} color="#ffffff" />
 
-      <Float speed={2.1} rotationIntensity={0.08} floatIntensity={0.35}>
-        <group ref={cardGroupRef} rotation={[0, -0.18, 0]}>
-          <ShaderImagePlane
-            url="/generated/hero-juice.jpg"
-            vertexShader={LIQUID_VERTEX}
-            fragmentShader={LIQUID_FRAGMENT}
-            width={3.4}
-            height={4.5}
-            widthSegments={40}
-            heightSegments={40}
-            uniforms={{
-              uWave: waveStrength,
-              uHover: 0,
-              uPulse: 0,
-              uTint: tintColor,
-            }}
-            {...bindInteractions}
-            onFrame={(mat) => {
-              mat.uniforms.uHover.value = animRef.current.hover;
-              mat.uniforms.uPulse.value = animRef.current.clickPulse;
-              mat.uniforms.uTint.value.copy(tintColor);
-            }}
-          />
+      <Float speed={2.0} rotationIntensity={0.07} floatIntensity={0.3}>
+        <group
+          ref={bottleRef}
+          rotation={[0, -0.3, 0.12]}
+          scale={bottleScale}
+          {...bindInteractions}
+        >
+          {/* Inner glowing cold-pressed juice */}
+          <mesh geometry={liquidGeo}>
+            <meshPhysicalMaterial
+              color={activeFlavor.color}
+              emissive={activeFlavor.color}
+              emissiveIntensity={0.28}
+              roughness={0.18}
+              clearcoat={0.8}
+            />
+          </mesh>
+
+          {/* Outer frosted glass shell */}
+          <mesh geometry={bottleGeo}>
+            <meshPhysicalMaterial
+              color="#ffffff"
+              roughness={glassRoughness}
+              metalness={0.05}
+              transparent
+              opacity={0.34}
+              clearcoat={1}
+              clearcoatRoughness={0.08}
+            />
+          </mesh>
+
+          {/* Brushed cap */}
+          <mesh ref={capRef} geometry={capGeo} position={[0, 1.98, 0]}>
+            <meshStandardMaterial color="#18211c" metalness={0.8} roughness={0.25} />
+          </mesh>
         </group>
       </Float>
 
       <group ref={dropletsRef}>
-        {droplets.map((drop) => (
+        {droplets.map((d) => (
           <mesh
-            key={drop.key}
-            geometry={drop.isSlice ? sliceGeo : dropGeo}
-            position={drop.position}
-            scale={drop.scale}
+            key={d.key}
+            geometry={d.isSlice ? sliceGeo : dropGeo}
+            position={d.pos}
+            scale={d.scale}
           >
             <meshPhysicalMaterial
-              color={activeColor}
-              roughness={glossiness}
-              metalness={0.05}
+              color={d.isSlice ? activeFlavor.glow : activeFlavor.color}
+              roughness={0.08}
               clearcoat={1}
-              clearcoatRoughness={0.08}
             />
           </mesh>
         ))}
       </group>
 
-      <Sparkles
-        count={52}
-        scale={[6, 6, 4]}
-        size={2.5}
-        speed={0.45}
-        color={activeColor}
-      />
+      <Sparkles count={48} scale={[6, 6, 4]} size={2.4} speed={0.45} color={activeFlavor.glow} />
     </group>
   );
 };

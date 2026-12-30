@@ -22,6 +22,7 @@ import MuseumDioramaScene from "../components/effects/MuseumDioramaScene.jsx";
 import CoffeeHeroScene from "../components/heroes/CoffeeHeroScene.jsx";
 import CoffeeSite from "../components/sites/CoffeeSite.jsx";
 import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
+import JuiceSite from "../components/sites/JuiceSite.jsx";
 import MobileHeroScene from "../components/heroes/MobileHeroScene.jsx";
 import PerfumeHeroScene from "../components/heroes/PerfumeHeroScene.jsx";
 import SneakerHeroScene from "../components/heroes/SneakerHeroScene.jsx";
@@ -209,30 +210,13 @@ export const EFFECTS = [
   },
   {
     id: "hero-juice",
-    name: "Cold-Pressed Juice Hero",
+    name: "SOLARIS Juice Site",
     category: "Hero",
-    description: "Citrus elixir hero with liquid droplets & shader wave",
+    description: "3D glass bottle + liquid core & GSAP marquee site",
     usesScroll: false,
     bgGradient:
-      "radial-gradient(circle at 72% 45%, #165936 0%, #152b1a 50%, #09120c 100%)",
-    hero: {
-      eyebrow: "SOLARIS ELIXIR • COLD-PRESSED BOTANICALS",
-      title: "Raw citrus,",
-      accentTitle: "pressed alive.",
-      subtitle:
-        "Hydraulic cold-pressed blood orange, wild yuzu, and ceremonial green botanicals bottled within 4 hours of harvest.",
-      accent: "#ff6b2b",
-      variants: ["Blood Orange", "Matcha Yuzu", "Ruby Hibiscus"],
-      primaryCta: "Taste Fresh",
-      secondaryCta: "Nutrition Lab",
-      ctaFeedback: "6-pack chilled crate queued",
-      secondaryFeedback: "100% raw • 0g added sugar verified",
-      metrics: [
-        { value: "4h", label: "Farm-to-Bottle" },
-        { value: "0g", label: "Added Sugar" },
-        { value: "HPP", label: "Cold Pressure" },
-      ],
-    },
+      "radial-gradient(circle at 75% 42%, #175c38 0%, #0f291b 54%, #08120c 100%)",
+    siteComponent: JuiceSite,
     component: JuiceHeroScene,
   },
   {
