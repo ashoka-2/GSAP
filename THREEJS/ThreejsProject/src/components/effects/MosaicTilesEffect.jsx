@@ -1,14 +1,18 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 
 /**
- * Reusable UV-sliced 3D mosaic tile grid that breathes, flips, and explodes in space.
+ * Reusable UV-sliced 3D mosaic tile grid with hover, click shockwave, and double-click cycle.
  */
 const MosaicTilesEffect = ({ images = defaultImages }) => {
+  const [imageOffset, setImageOffset] = useState(0);
+
   const {
     imageIndex,
     gridSize,
@@ -27,13 +31,7 @@ const MosaicTilesEffect = ({ images = defaultImages }) => {
       label: "Image Index",
     },
     gridSize: { value: 6, min: 2, max: 12, step: 1, label: "Grid N x N" },
-    explosionDepth: {
-      value: 1.8,
-      min: 0,
-      max: 5,
-      step: 0.1,
-      label: "Explode Z",
-    },
+    explosionDepth: { value: 1.8, min: 0, max: 5, step: 0.1, label: "Explode Z" },
     waveSpeed: { value: 1.6, min: 0, max: 5, step: 0.1, label: "Wave Speed" },
     tileFlip: { value: 0.85, min: 0, max: Math.PI, step: 0.05, label: "Tile Flip" },
     gap: { value: 0.04, min: 0, max: 0.25, step: 0.01, label: "Tile Gap" },
@@ -41,10 +39,23 @@ const MosaicTilesEffect = ({ images = defaultImages }) => {
     planeHeight: { value: 5.2, min: 2, max: 7, step: 0.1, label: "Height" },
   });
 
-  const texture = useTexture(images[imageIndex % images.length]);
+  const texture = useTexture(images[(imageIndex + imageOffset) % images.length]);
   const groupRef = useRef();
-  const [hovered, setHovered] = useState(false);
-  const hoverAmountRef = useRef(0);
+  const shockRef = useRef({ blast: 0 });
+
+  const { animRef, bindInteractions } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      gsap.fromTo(
+        shockRef.current,
+        { blast: 2.0 },
+        { blast: 0, duration: 1.0, ease: "elastic.out(1, 0.55)" }
+      );
+    },
+    onDoubleClickAction: () => {
+      setImageOffset((prev) => prev + 1);
+    },
+  });
 
   const tiles = useMemo(() => {
     const tileW = planeWidth / gridSize;
@@ -97,15 +108,13 @@ const MosaicTilesEffect = ({ images = defaultImages }) => {
   useFrame((state, delta) => {
     const group = groupRef.current;
     if (!group) return;
-
-    hoverAmountRef.current = THREE.MathUtils.lerp(
-      hoverAmountRef.current,
-      hovered ? 1 : 0,
-      1 - Math.exp(-6 * delta)
-    );
+    const inter = animRef.current;
 
     const t = state.clock.elapsedTime * waveSpeed;
-    const pulse = (Math.sin(t) * 0.5 + 0.5) * 0.65 + hoverAmountRef.current * 0.85;
+    const pulse =
+      (Math.sin(t) * 0.5 + 0.5) * 0.65 +
+      inter.hover * 0.85 +
+      shockRef.current.blast * 0.5;
 
     group.children.forEach((child, idx) => {
       const tile = tiles[idx];
@@ -113,7 +122,9 @@ const MosaicTilesEffect = ({ images = defaultImages }) => {
 
       const localWave = Math.sin(t - tile.dist * 0.9 + tile.phase) * 0.5 + 0.5;
       const spread = 1 + pulse * 0.25;
-      const z = (localWave * 0.6 + hoverAmountRef.current * 0.6) * explosionDepth;
+      const z =
+        (localWave * 0.6 + inter.hover * 0.6 + shockRef.current.blast) *
+        explosionDepth;
 
       child.position.set(tile.baseX * spread, tile.baseY * spread, z);
       child.rotation.set(
@@ -122,14 +133,16 @@ const MosaicTilesEffect = ({ images = defaultImages }) => {
         0
       );
     });
+
+    group.rotation.y = THREE.MathUtils.lerp(
+      group.rotation.y,
+      inter.spinY + state.pointer.x * 0.16 * inter.hover,
+      1 - Math.exp(-7 * delta)
+    );
   });
 
   return (
-    <group
-      ref={groupRef}
-      onPointerOver={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-    >
+    <group ref={groupRef} {...bindInteractions}>
       {tiles.map((tile) => (
         <mesh
           key={tile.key}

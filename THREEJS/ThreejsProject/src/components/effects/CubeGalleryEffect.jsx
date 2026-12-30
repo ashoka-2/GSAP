@@ -1,5 +1,6 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -16,9 +17,11 @@ const TexturedCube = ({
   metalness,
   roughness,
   faceOffset,
+  onWallDoubleClick,
 }) => {
   const meshRef = useRef();
   const [hovered, setHovered] = useState(false);
+  const kickRef = useRef({ rot: 0, pop: 0 });
 
   const faceTextures = useMemo(
     () =>
@@ -35,10 +38,14 @@ const TexturedCube = ({
 
     const t = state.clock.elapsedTime;
     mesh.rotation.x += delta * spinSpeedX;
-    mesh.rotation.y += delta * spinSpeedY;
-    mesh.position.z = basePosition[2] + Math.sin(t * 1.5 + phase) * waveDepth;
+    mesh.rotation.y += delta * spinSpeedY + kickRef.current.rot;
+    kickRef.current.rot *= Math.exp(-6 * delta);
+    mesh.position.z =
+      basePosition[2] +
+      Math.sin(t * 1.5 + phase) * waveDepth +
+      kickRef.current.pop * 1.4;
 
-    const targetScale = hovered ? 1.24 : 1;
+    const targetScale = (hovered ? 1.24 : 1) + kickRef.current.pop * 0.25;
     const nextScale = THREE.MathUtils.lerp(
       mesh.scale.x,
       targetScale,
@@ -56,8 +63,24 @@ const TexturedCube = ({
       onPointerOver={(event) => {
         event.stopPropagation();
         setHovered(true);
+        document.body.style.cursor = "pointer";
       }}
-      onPointerOut={() => setHovered(false)}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        gsap.fromTo(
+          kickRef.current,
+          { rot: 0.35, pop: 1 },
+          { rot: 0, pop: 0, duration: 0.85, ease: "elastic.out(1, 0.5)" }
+        );
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        onWallDoubleClick();
+      }}
     >
       {faceTextures.map((tex, faceIdx) => (
         <meshStandardMaterial
@@ -73,7 +96,7 @@ const TexturedCube = ({
 };
 
 /**
- * Reusable matrix of 6-sided multi-textured 3D cubes tumbling in harmonic waves.
+ * Reusable matrix of 6-sided multi-textured 3D cubes with hover, click tumble, and double-click wave.
  */
 const CubeGalleryEffect = ({ images = defaultImages }) => {
   const {
@@ -99,6 +122,7 @@ const CubeGalleryEffect = ({ images = defaultImages }) => {
   });
 
   const textures = useTexture(images);
+  const wallRef = useRef();
 
   const geometry = useMemo(
     () => new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize),
@@ -130,8 +154,17 @@ const CubeGalleryEffect = ({ images = defaultImages }) => {
     return items;
   }, [gridCols, gridRows, spacing]);
 
+  const handleWallDoubleClick = () => {
+    if (!wallRef.current) return;
+    gsap.to(wallRef.current.rotation, {
+      y: `+=${Math.PI}`,
+      duration: 0.9,
+      ease: "power3.inOut",
+    });
+  };
+
   return (
-    <group>
+    <group ref={wallRef}>
       {cubes.map((cube) => (
         <TexturedCube
           key={cube.key}
@@ -145,6 +178,7 @@ const CubeGalleryEffect = ({ images = defaultImages }) => {
           metalness={metalness}
           roughness={roughness}
           faceOffset={cube.faceOffset}
+          onWallDoubleClick={handleWallDoubleClick}
         />
       ))}
     </group>

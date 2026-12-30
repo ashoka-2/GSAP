@@ -1,20 +1,31 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
 import { useVirtualScroll } from "../../hooks/useVirtualScroll.js";
 
-const SpiralCard = ({ url, geometry, index, total, paramsRef, scrollRef }) => {
+const SpiralCard = ({
+  url,
+  geometry,
+  index,
+  total,
+  paramsRef,
+  scrollRef,
+  onDoubleClickSpiral,
+}) => {
   const texture = useTexture(url);
   const meshRef = useRef();
+  const [hovered, setHovered] = useState(false);
+  const clickAnimRef = useRef({ spinY: 0, pop: 0 });
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
 
-    const { radius, turns, verticalSpan, tilt } = paramsRef.current;
+    const { radius, turns, verticalSpan, tilt, hoverScale } = paramsRef.current;
     const progress = scrollRef.current.current;
 
     const baseT = index / total;
@@ -27,21 +38,56 @@ const SpiralCard = ({ url, geometry, index, total, paramsRef, scrollRef }) => {
     const y = centeredT * verticalSpan;
 
     mesh.position.set(x, y, z);
-    mesh.rotation.set(tilt * centeredT, angle, 0);
+    mesh.rotation.set(tilt * centeredT, angle + clickAnimRef.current.spinY, 0);
 
     const focus = 1 - Math.min(Math.abs(centeredT) * 1.4, 0.55);
-    mesh.scale.setScalar(focus);
+    const targetScale = focus * (hovered ? hoverScale : 1) + clickAnimRef.current.pop;
+    const nextScale = THREE.MathUtils.lerp(
+      mesh.scale.x,
+      targetScale,
+      1 - Math.exp(-10 * delta)
+    );
+    mesh.scale.setScalar(nextScale);
   });
 
   return (
-    <mesh ref={meshRef} geometry={geometry}>
+    <mesh
+      ref={meshRef}
+      geometry={geometry}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        gsap.to(clickAnimRef.current, {
+          spinY: `+=${Math.PI * 2}`,
+          duration: 0.85,
+          ease: "power3.out",
+        });
+        gsap.fromTo(
+          clickAnimRef.current,
+          { pop: 0.28 },
+          { pop: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
+        );
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        onDoubleClickSpiral();
+      }}
+    >
       <meshStandardMaterial map={texture} side={THREE.DoubleSide} />
     </mesh>
   );
 };
 
 /**
- * Reusable 3D helical spiral gallery driven by wheel/touch scroll.
+ * Reusable 3D helical spiral gallery driven by scroll, with hover focus, click spin, and double-click surge.
  */
 const ScrollSpiralEffect = ({ images = defaultImages }) => {
   const {
@@ -50,6 +96,7 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
     turns,
     verticalSpan,
     tilt,
+    hoverScale,
     scrollSensitivity,
     autoScroll,
     autoSpeed,
@@ -59,14 +106,9 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
     count: { value: 18, min: 6, max: 36, step: 1, label: "Images" },
     radius: { value: 3.4, min: 1.5, max: 7, step: 0.1, label: "Radius" },
     turns: { value: 2.5, min: 1, max: 5, step: 0.25, label: "Spiral Turns" },
-    verticalSpan: {
-      value: 10,
-      min: 4,
-      max: 18,
-      step: 0.5,
-      label: "Vertical Span",
-    },
+    verticalSpan: { value: 10, min: 4, max: 18, step: 0.5, label: "Vertical Span" },
     tilt: { value: 0.35, min: -1, max: 1, step: 0.05, label: "Pitch Tilt" },
+    hoverScale: { value: 1.25, min: 1, max: 1.6, step: 0.02, label: "Hover Scale" },
     scrollSensitivity: {
       value: 0.0005,
       min: 0.0001,
@@ -87,10 +129,10 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
     autoSpeed,
   });
 
-  const paramsRef = useRef({ radius, turns, verticalSpan, tilt });
+  const paramsRef = useRef({ radius, turns, verticalSpan, tilt, hoverScale });
   useEffect(() => {
-    paramsRef.current = { radius, turns, verticalSpan, tilt };
-  }, [radius, turns, verticalSpan, tilt]);
+    paramsRef.current = { radius, turns, verticalSpan, tilt, hoverScale };
+  }, [radius, turns, verticalSpan, tilt, hoverScale]);
 
   const geometry = useMemo(
     () => new THREE.PlaneGeometry(cardWidth, cardHeight),
@@ -112,6 +154,14 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
     [count, images]
   );
 
+  const handleDoubleClickSpiral = () => {
+    gsap.to(scrollRef.current, {
+      target: scrollRef.current.target + 0.35,
+      duration: 0.9,
+      ease: "power3.out",
+    });
+  };
+
   return (
     <group>
       {items.map((item, i) => (
@@ -123,6 +173,7 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
           total={count}
           paramsRef={paramsRef}
           scrollRef={scrollRef}
+          onDoubleClickSpiral={handleDoubleClickSpiral}
         />
       ))}
     </group>

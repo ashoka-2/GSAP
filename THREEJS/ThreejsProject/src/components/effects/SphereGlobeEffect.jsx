@@ -1,13 +1,25 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
 
-const GlobeCard = ({ url, geometry, unitDir, radius, pulseAmount, phase }) => {
+const GlobeCard = ({
+  url,
+  geometry,
+  unitDir,
+  radius,
+  pulseAmount,
+  hoverScale,
+  phase,
+  onGlobeDoubleClick,
+}) => {
   const texture = useTexture(url);
   const meshRef = useRef();
+  const [hovered, setHovered] = useState(false);
+  const clickAnimRef = useRef({ pop: 0, spinZ: 0 });
 
   const quaternion = useMemo(() => {
     const dummy = new THREE.Object3D();
@@ -16,13 +28,23 @@ const GlobeCard = ({ url, geometry, unitDir, radius, pulseAmount, phase }) => {
     return dummy.quaternion.clone();
   }, [unitDir]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
 
     const r =
-      radius + Math.sin(state.clock.elapsedTime * 1.4 + phase) * pulseAmount;
+      radius +
+      Math.sin(state.clock.elapsedTime * 1.4 + phase) * pulseAmount +
+      clickAnimRef.current.pop * 0.9;
     mesh.position.copy(unitDir).multiplyScalar(r);
+
+    const targetScale = (hovered ? hoverScale : 1) + clickAnimRef.current.pop * 0.25;
+    const nextScale = THREE.MathUtils.lerp(
+      mesh.scale.x,
+      targetScale,
+      1 - Math.exp(-10 * delta)
+    );
+    mesh.scale.setScalar(nextScale);
   });
 
   return (
@@ -31,6 +53,27 @@ const GlobeCard = ({ url, geometry, unitDir, radius, pulseAmount, phase }) => {
       geometry={geometry}
       quaternion={quaternion}
       position={[unitDir.x * radius, unitDir.y * radius, unitDir.z * radius]}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        gsap.fromTo(
+          clickAnimRef.current,
+          { pop: 1 },
+          { pop: 0, duration: 0.85, ease: "elastic.out(1, 0.5)" }
+        );
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        onGlobeDoubleClick();
+      }}
     >
       <meshStandardMaterial map={texture} side={THREE.DoubleSide} />
     </mesh>
@@ -38,7 +81,7 @@ const GlobeCard = ({ url, geometry, unitDir, radius, pulseAmount, phase }) => {
 };
 
 /**
- * Reusable Fibonacci-lattice 3D globe of outward-facing image cards.
+ * Reusable Fibonacci-lattice 3D globe with hover focus, click pop, and double-click surge.
  */
 const SphereGlobeEffect = ({ images = defaultImages }) => {
   const {
@@ -47,6 +90,7 @@ const SphereGlobeEffect = ({ images = defaultImages }) => {
     spinSpeedY,
     spinSpeedX,
     pulseAmount,
+    hoverScale,
     cardWidth,
     cardHeight,
   } = useControls("Fibonacci Globe Controls", {
@@ -55,11 +99,13 @@ const SphereGlobeEffect = ({ images = defaultImages }) => {
     spinSpeedY: { value: 0.25, min: -1.5, max: 1.5, step: 0.05, label: "Spin Y" },
     spinSpeedX: { value: 0.08, min: -1, max: 1, step: 0.02, label: "Spin X" },
     pulseAmount: { value: 0.18, min: 0, max: 0.8, step: 0.02, label: "Pulse" },
+    hoverScale: { value: 1.35, min: 1, max: 1.8, step: 0.02, label: "Hover Scale" },
     cardWidth: { value: 1.15, min: 0.5, max: 2.5, step: 0.05, label: "Card Width" },
     cardHeight: { value: 1.45, min: 0.5, max: 3, step: 0.05, label: "Card Height" },
   });
 
   const groupRef = useRef();
+  const burstRef = useRef({ speed: 0, dir: 1 });
 
   const geometry = useMemo(
     () => new THREE.PlaneGeometry(cardWidth, cardHeight),
@@ -95,10 +141,20 @@ const SphereGlobeEffect = ({ images = defaultImages }) => {
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * spinSpeedY;
+      groupRef.current.rotation.y +=
+        (spinSpeedY * burstRef.current.dir + burstRef.current.speed) * delta;
       groupRef.current.rotation.x += delta * spinSpeedX;
     }
   });
+
+  const handleGlobeDoubleClick = () => {
+    burstRef.current.dir *= -1;
+    gsap.fromTo(
+      burstRef.current,
+      { speed: 4.5 * burstRef.current.dir },
+      { speed: 0, duration: 1.1, ease: "power3.out" }
+    );
+  };
 
   return (
     <group ref={groupRef}>
@@ -110,7 +166,9 @@ const SphereGlobeEffect = ({ images = defaultImages }) => {
           unitDir={node.unitDir}
           radius={radius}
           pulseAmount={pulseAmount}
+          hoverScale={hoverScale}
           phase={node.phase}
+          onGlobeDoubleClick={handleGlobeDoubleClick}
         />
       ))}
     </group>

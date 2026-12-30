@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { images as defaultImages } from "../../Data/Images.js";
 import { useVirtualScroll } from "../../hooks/useVirtualScroll.js";
 import ShaderImagePlane from "../shared/ShaderImagePlane.jsx";
@@ -10,6 +11,7 @@ const VERTEX_SHADER = /* glsl */ `
   uniform float uCurveStrength;
   uniform float uSkewStrength;
   uniform float uHorizontal;
+  uniform float uHover;
 
   varying vec2 vUv;
   varying float vBend;
@@ -23,6 +25,7 @@ const VERTEX_SHADER = /* glsl */ `
     float bend = arch * v * uCurveStrength;
 
     pos.z -= abs(bend) * 0.65;
+    pos.z += uHover * 0.4 * sin(uv.x * 3.14159265);
     if (uHorizontal > 0.5) {
       pos.y += (uv.x - 0.5) * v * uSkewStrength;
       pos.z += bend;
@@ -38,7 +41,6 @@ const VERTEX_SHADER = /* glsl */ `
 
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uTexture;
-  uniform float uVelocity;
   uniform float uRgbShift;
 
   varying vec2 vUv;
@@ -57,48 +59,30 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 /**
- * Reusable infinite scroll rail with GLSL velocity bend, skew, and RGB shift.
+ * Reusable infinite scroll rail with GLSL velocity bend, hover pop, and GSAP click surge.
  */
 const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+
   const {
     direction,
     gap,
     curveStrength,
     skewStrength,
     rgbShift,
+    hoverScale,
     scrollSensitivity,
     autoScroll,
     autoSpeed,
     cardWidth,
     cardHeight,
   } = useControls("Scroll Velocity Skew", {
-    direction: {
-      value: "horizontal",
-      options: ["horizontal", "vertical"],
-      label: "Axis",
-    },
+    direction: { value: "horizontal", options: ["horizontal", "vertical"], label: "Axis" },
     gap: { value: 0.7, min: 0.1, max: 2.5, step: 0.05, label: "Gap" },
-    curveStrength: {
-      value: 0.35,
-      min: 0,
-      max: 1.2,
-      step: 0.05,
-      label: "Curve Bend",
-    },
-    skewStrength: {
-      value: 0.25,
-      min: 0,
-      max: 1,
-      step: 0.05,
-      label: "Skew Warp",
-    },
-    rgbShift: {
-      value: 0.006,
-      min: 0,
-      max: 0.03,
-      step: 0.001,
-      label: "Velocity RGB",
-    },
+    curveStrength: { value: 0.35, min: 0, max: 1.2, step: 0.05, label: "Curve Bend" },
+    skewStrength: { value: 0.25, min: 0, max: 1, step: 0.05, label: "Skew Warp" },
+    rgbShift: { value: 0.006, min: 0, max: 0.03, step: 0.001, label: "Velocity RGB" },
+    hoverScale: { value: 1.12, min: 1, max: 1.4, step: 0.02, label: "Hover Scale" },
     scrollSensitivity: {
       value: 0.004,
       min: 0.001,
@@ -152,7 +136,7 @@ const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
 
   return (
     <group ref={railRef}>
-      {items.map((item) => (
+      {items.map((item, idx) => (
         <ShaderImagePlane
           key={item.key}
           url={item.url}
@@ -162,12 +146,39 @@ const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
           height={cardHeight}
           widthSegments={32}
           heightSegments={32}
+          scale={hoveredIdx === idx ? hoverScale : 1}
           uniforms={{
             uVelocity: 0,
             uCurveStrength: curveStrength,
             uSkewStrength: skewStrength,
             uRgbShift: rgbShift,
             uHorizontal: isHorizontal ? 1 : 0,
+            uHover: hoveredIdx === idx ? 1 : 0,
+          }}
+          onPointerOver={(event) => {
+            event.stopPropagation();
+            setHoveredIdx(idx);
+            document.body.style.cursor = "pointer";
+          }}
+          onPointerOut={() => {
+            setHoveredIdx((prev) => (prev === idx ? null : prev));
+            document.body.style.cursor = "auto";
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            gsap.to(scrollRef.current, {
+              target: idx * stride,
+              duration: 0.9,
+              ease: "power3.out",
+            });
+          }}
+          onDoubleClick={(event) => {
+            event.stopPropagation();
+            gsap.to(scrollRef.current, {
+              target: scrollRef.current.target + stride * 3,
+              duration: 1.0,
+              ease: "power4.out",
+            });
           }}
           onFrame={(mat) => {
             mat.uniforms.uVelocity.value = velocityRef.current;

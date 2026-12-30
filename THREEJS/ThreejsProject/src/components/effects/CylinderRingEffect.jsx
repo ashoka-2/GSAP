@@ -1,5 +1,6 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -13,10 +14,12 @@ const RingCard = ({
   phase,
   hoverScale,
   bobAmount,
+  onRingDoubleClick,
 }) => {
   const texture = useTexture(url);
   const meshRef = useRef();
   const [hovered, setHovered] = useState(false);
+  const clickAnimRef = useRef({ spinY: 0, pop: 0 });
 
   useFrame((state, delta) => {
     const mesh = meshRef.current;
@@ -24,8 +27,9 @@ const RingCard = ({
 
     const bob = Math.sin(state.clock.elapsedTime * 1.4 + phase) * bobAmount;
     mesh.position.set(basePosition[0], basePosition[1] + bob, basePosition[2]);
+    mesh.rotation.y = rotationY + clickAnimRef.current.spinY;
 
-    const targetScale = hovered ? hoverScale : 1;
+    const targetScale = (hovered ? hoverScale : 1) + clickAnimRef.current.pop;
     const nextScale = THREE.MathUtils.lerp(
       mesh.scale.x,
       targetScale,
@@ -43,8 +47,29 @@ const RingCard = ({
       onPointerOver={(event) => {
         event.stopPropagation();
         setHovered(true);
+        document.body.style.cursor = "pointer";
       }}
-      onPointerOut={() => setHovered(false)}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        gsap.to(clickAnimRef.current, {
+          spinY: `+=${Math.PI * 2}`,
+          duration: 0.85,
+          ease: "power3.out",
+        });
+        gsap.fromTo(
+          clickAnimRef.current,
+          { pop: 0.25 },
+          { pop: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
+        );
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        onRingDoubleClick();
+      }}
     >
       <meshStandardMaterial map={texture} side={THREE.DoubleSide} />
     </mesh>
@@ -52,7 +77,7 @@ const RingCard = ({
 };
 
 /**
- * Reusable multi-tier 360-degree kinetic cylindrical image gallery.
+ * Reusable multi-tier 360-degree kinetic cylindrical image gallery with GSAP interactions.
  */
 const CylinderRingEffect = ({ images = defaultImages }) => {
   const {
@@ -71,13 +96,7 @@ const CylinderRingEffect = ({ images = defaultImages }) => {
     rows: { value: 2, min: 1, max: 4, step: 1, label: "Rows" },
     radius: { value: 4.2, min: 2, max: 8, step: 0.1, label: "Ring Radius" },
     rowSpacing: { value: 2.8, min: 1.2, max: 4.5, step: 0.1, label: "Row Gap" },
-    rotationSpeed: {
-      value: 0.35,
-      min: -1.5,
-      max: 1.5,
-      step: 0.05,
-      label: "Spin Speed",
-    },
+    rotationSpeed: { value: 0.35, min: -1.5, max: 1.5, step: 0.05, label: "Spin Speed" },
     tiltAngle: { value: 0.16, min: -0.6, max: 0.6, step: 0.02, label: "Tilt" },
     hoverScale: { value: 1.22, min: 1, max: 1.6, step: 0.02, label: "Hover Scale" },
     bobAmount: { value: 0.15, min: 0, max: 0.6, step: 0.02, label: "Float Bob" },
@@ -86,6 +105,7 @@ const CylinderRingEffect = ({ images = defaultImages }) => {
   });
 
   const groupRef = useRef();
+  const spinBurstRef = useRef({ speed: 0, dir: 1 });
 
   const geometry = useMemo(
     () => new THREE.PlaneGeometry(cardWidth, cardHeight),
@@ -123,9 +143,20 @@ const CylinderRingEffect = ({ images = defaultImages }) => {
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * rotationSpeed;
+      groupRef.current.rotation.y +=
+        (rotationSpeed * spinBurstRef.current.dir + spinBurstRef.current.speed) *
+        delta;
     }
   });
+
+  const handleRingDoubleClick = () => {
+    spinBurstRef.current.dir *= -1;
+    gsap.fromTo(
+      spinBurstRef.current,
+      { speed: 4.5 * spinBurstRef.current.dir },
+      { speed: 0, duration: 1.1, ease: "power3.out" }
+    );
+  };
 
   return (
     <group ref={groupRef} rotation={[tiltAngle, 0, tiltAngle * 0.4]}>
@@ -139,6 +170,7 @@ const CylinderRingEffect = ({ images = defaultImages }) => {
           phase={card.phase}
           hoverScale={hoverScale}
           bobAmount={bobAmount}
+          onRingDoubleClick={handleRingDoubleClick}
         />
       ))}
     </group>

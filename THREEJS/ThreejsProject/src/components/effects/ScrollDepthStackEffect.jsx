@@ -1,22 +1,33 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
 import { useVirtualScroll } from "../../hooks/useVirtualScroll.js";
 
-const DepthCard = ({ url, geometry, index, total, paramsRef, scrollRef }) => {
+const DepthCard = ({
+  url,
+  geometry,
+  index,
+  total,
+  paramsRef,
+  scrollRef,
+  onDoubleClickCorridor,
+}) => {
   const texture = useTexture(url);
   const meshRef = useRef();
   const matRef = useRef();
+  const [hovered, setHovered] = useState(false);
+  const clickAnimRef = useRef({ spinY: 0, pop: 0 });
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const mesh = meshRef.current;
     const mat = matRef.current;
     if (!mesh || !mat) return;
 
-    const { depthSpacing, arcSpread, tiltAngle } = paramsRef.current;
+    const { depthSpacing, arcSpread, tiltAngle, hoverScale } = paramsRef.current;
     const totalDepth = total * depthSpacing;
     const offset = scrollRef.current.current;
 
@@ -33,7 +44,19 @@ const DepthCard = ({ url, geometry, index, total, paramsRef, scrollRef }) => {
       Math.sin(index * 1.3 + offset * 0.2) * 0.6,
       wrappedZ
     );
-    mesh.rotation.set(0, -side * tiltAngle, side * 0.04 * normalized);
+    mesh.rotation.set(
+      0,
+      -side * tiltAngle + clickAnimRef.current.spinY,
+      side * 0.04 * normalized
+    );
+
+    const targetScale = (hovered ? hoverScale : 1) + clickAnimRef.current.pop;
+    const nextScale = THREE.MathUtils.lerp(
+      mesh.scale.x,
+      targetScale,
+      1 - Math.exp(-10 * delta)
+    );
+    mesh.scale.setScalar(nextScale);
 
     const fadeIn = THREE.MathUtils.smoothstep(wrappedZ, -totalDepth * 0.75, -totalDepth * 0.4);
     const fadeOut = 1 - THREE.MathUtils.smoothstep(wrappedZ, 4.5, 8.5);
@@ -41,7 +64,36 @@ const DepthCard = ({ url, geometry, index, total, paramsRef, scrollRef }) => {
   });
 
   return (
-    <mesh ref={meshRef} geometry={geometry}>
+    <mesh
+      ref={meshRef}
+      geometry={geometry}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        gsap.to(clickAnimRef.current, {
+          spinY: `+=${Math.PI * 2}`,
+          duration: 0.85,
+          ease: "power3.out",
+        });
+        gsap.fromTo(
+          clickAnimRef.current,
+          { pop: 0.24 },
+          { pop: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
+        );
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        onDoubleClickCorridor();
+      }}
+    >
       <meshStandardMaterial
         ref={matRef}
         map={texture}
@@ -53,7 +105,7 @@ const DepthCard = ({ url, geometry, index, total, paramsRef, scrollRef }) => {
 };
 
 /**
- * Reusable Z-depth perspective corridor of image cards driven by scroll.
+ * Reusable Z-depth perspective corridor driven by scroll with hover, click, and double-click surge.
  */
 const ScrollDepthStackEffect = ({ images = defaultImages }) => {
   const {
@@ -61,6 +113,7 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
     depthSpacing,
     arcSpread,
     tiltAngle,
+    hoverScale,
     scrollSensitivity,
     autoScroll,
     autoSpeed,
@@ -71,6 +124,7 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
     depthSpacing: { value: 2.8, min: 1.2, max: 5, step: 0.1, label: "Z Spacing" },
     arcSpread: { value: 1.8, min: 0, max: 4.5, step: 0.1, label: "X Spread" },
     tiltAngle: { value: 0.28, min: 0, max: 0.9, step: 0.02, label: "Tilt Angle" },
+    hoverScale: { value: 1.18, min: 1, max: 1.5, step: 0.02, label: "Hover Scale" },
     scrollSensitivity: {
       value: 0.012,
       min: 0.002,
@@ -91,10 +145,10 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
     autoSpeed,
   });
 
-  const paramsRef = useRef({ depthSpacing, arcSpread, tiltAngle });
+  const paramsRef = useRef({ depthSpacing, arcSpread, tiltAngle, hoverScale });
   useEffect(() => {
-    paramsRef.current = { depthSpacing, arcSpread, tiltAngle };
-  }, [depthSpacing, arcSpread, tiltAngle]);
+    paramsRef.current = { depthSpacing, arcSpread, tiltAngle, hoverScale };
+  }, [depthSpacing, arcSpread, tiltAngle, hoverScale]);
 
   const geometry = useMemo(
     () => new THREE.PlaneGeometry(cardWidth, cardHeight),
@@ -116,6 +170,14 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
     [count, images]
   );
 
+  const handleDoubleClickCorridor = () => {
+    gsap.to(scrollRef.current, {
+      target: scrollRef.current.target + depthSpacing * 3,
+      duration: 1.0,
+      ease: "power3.out",
+    });
+  };
+
   return (
     <group>
       {items.map((item, i) => (
@@ -127,6 +189,7 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
           total={count}
           paramsRef={paramsRef}
           scrollRef={scrollRef}
+          onDoubleClickCorridor={handleDoubleClickCorridor}
         />
       ))}
     </group>
