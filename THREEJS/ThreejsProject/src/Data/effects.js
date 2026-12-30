@@ -24,6 +24,7 @@ import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
 import MobileHeroScene from "../components/heroes/MobileHeroScene.jsx";
 import PerfumeHeroScene from "../components/heroes/PerfumeHeroScene.jsx";
 import SneakerHeroScene from "../components/heroes/SneakerHeroScene.jsx";
+import AudioHeroScene from "../components/heroes/AudioHeroScene.jsx";
 
 export const EFFECTS = [
   {
@@ -333,5 +334,33 @@ export const EFFECTS = [
       ],
     },
     component: SneakerHeroScene,
+  },
+  {
+    id: "hero-audio",
+    name: "Spatial Audio Hero",
+    category: "Hero",
+    description: "Acoustic studio hero with pulsing 3D soundwave rings",
+    usesScroll: false,
+    bgGradient:
+      "radial-gradient(circle at 72% 45%, #12364d 0%, #0d1824 52%, #070b10 100%)",
+    hero: {
+      eyebrow: "SONIC MONOLITH • REFERENCE WIRELESS",
+      title: "Pure acoustics,",
+      accentTitle: "zero noise.",
+      subtitle:
+        "CNC-milled titanium drivers with 24-bit lossless spatial audio and adaptive acoustic wave cancellation.",
+      accent: "#38bdf8",
+      variants: ["Studio Flat", "Spatial 360", "Sub Bass"],
+      primaryCta: "Listen Now",
+      secondaryCta: "Acoustic Lab",
+      ctaFeedback: "24-bit spatial EQ profile active",
+      secondaryFeedback: "48dB adaptive ANC engaged",
+      metrics: [
+        { value: "40mm", label: "Beryllium Driver" },
+        { value: "48dB", label: "Hybrid ANC" },
+        { value: "42h", label: "Battery Life" },
+      ],
+    },
+    component: AudioHeroScene,
   },
 ];
