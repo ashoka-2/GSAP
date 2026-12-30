@@ -23,6 +23,7 @@ import CoffeeHeroScene from "../components/heroes/CoffeeHeroScene.jsx";
 import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
 import MobileHeroScene from "../components/heroes/MobileHeroScene.jsx";
 import PerfumeHeroScene from "../components/heroes/PerfumeHeroScene.jsx";
+import SneakerHeroScene from "../components/heroes/SneakerHeroScene.jsx";
 
 export const EFFECTS = [
   {
@@ -304,5 +305,33 @@ export const EFFECTS = [
       ],
     },
     component: PerfumeHeroScene,
+  },
+  {
+    id: "hero-sneaker",
+    name: "Sneaker Drop Hero",
+    category: "Hero",
+    description: "Kinetic footwear launch with 3D marquee & bounce",
+    usesScroll: false,
+    bgGradient:
+      "radial-gradient(circle at 72% 45%, #1d2e5c 0%, #12151f 52%, #090a0f 100%)",
+    hero: {
+      eyebrow: "VORTEX LAB 09 • AERO CARBON SERIES",
+      title: "Engineered for",
+      accentTitle: "zero drag.",
+      subtitle:
+        "3D-knitted carbon monofilament upper suspended over nitrogen-infused dual-density foam.",
+      accent: "#3566ef",
+      variants: ["Cobalt Carbon", "Ice Cyan", "Chalk Bone"],
+      primaryCta: "Enter Drop",
+      secondaryCta: "Tech Spec",
+      ctaFeedback: "Drop draw ticket #0914 confirmed",
+      secondaryFeedback: "189g • Dual carbon plate unlocked",
+      metrics: [
+        { value: "189g", label: "Total Weight" },
+        { value: "88%", label: "Energy Return" },
+        { value: "900", label: "Numbered Pairs" },
+      ],
+    },
+    component: SneakerHeroScene,
   },
 ];
