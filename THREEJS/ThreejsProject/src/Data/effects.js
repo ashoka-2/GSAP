@@ -9,6 +9,7 @@ import CylinderRingEffect from "../components/effects/CylinderRingEffect.jsx";
 import MosaicTilesEffect from "../components/effects/MosaicTilesEffect.jsx";
 import CubeGalleryEffect from "../components/effects/CubeGalleryEffect.jsx";
 import SphereGlobeEffect from "../components/effects/SphereGlobeEffect.jsx";
+import ParticleVortexEffect from "../components/effects/ParticleVortexEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -98,5 +99,13 @@ export const EFFECTS = [
     description: "Evenly distributed spherical constellation of images",
     usesScroll: false,
     component: SphereGlobeEffect,
+  },
+  {
+    id: "particle-vortex",
+    name: "Pixel Particle Vortex",
+    category: "Shader",
+    description: "Image sampled as GPU particles swirling in 3D",
+    usesScroll: false,
+    component: ParticleVortexEffect,
   },
 ];
