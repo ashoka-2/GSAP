@@ -3,6 +3,7 @@ import ClothWaveEffect from "../components/effects/ClothWaveEffect.jsx";
 import LiquidRippleEffect from "../components/effects/LiquidRippleEffect.jsx";
 import ScrollSpiralEffect from "../components/effects/ScrollSpiralEffect.jsx";
 import ScrollSkewGalleryEffect from "../components/effects/ScrollSkewGalleryEffect.jsx";
+import ScrollDepthStackEffect from "../components/effects/ScrollDepthStackEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -44,5 +45,13 @@ export const EFFECTS = [
     description: "Infinite rail that bends & warps with scroll speed",
     usesScroll: true,
     component: ScrollSkewGalleryEffect,
+  },
+  {
+    id: "scroll-depth-stack",
+    name: "Scroll Depth Stack",
+    category: "Scroll",
+    description: "Perspective Z-corridor gliding through stacked cards",
+    usesScroll: true,
+    component: ScrollDepthStackEffect,
   },
 ];
