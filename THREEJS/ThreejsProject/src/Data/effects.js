@@ -4,6 +4,7 @@ import LiquidRippleEffect from "../components/effects/LiquidRippleEffect.jsx";
 import ScrollSpiralEffect from "../components/effects/ScrollSpiralEffect.jsx";
 import ScrollSkewGalleryEffect from "../components/effects/ScrollSkewGalleryEffect.jsx";
 import ScrollDepthStackEffect from "../components/effects/ScrollDepthStackEffect.jsx";
+import GlitchSplitEffect from "../components/effects/GlitchSplitEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -53,5 +54,13 @@ export const EFFECTS = [
     description: "Perspective Z-corridor gliding through stacked cards",
     usesScroll: true,
     component: ScrollDepthStackEffect,
+  },
+  {
+    id: "glitch-split",
+    name: "RGB Glitch Split",
+    category: "Shader",
+    description: "Chromatic channel split, slice jitter & scanlines",
+    usesScroll: false,
+    component: GlitchSplitEffect,
   },
 ];
