@@ -2,7 +2,7 @@ import { Float, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 
