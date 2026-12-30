@@ -3,7 +3,12 @@ import { useTexture } from "@react-three/drei";
 import { EFFECTS } from "../Data/effects.js";
 import { images as defaultImages } from "../Data/Images.js";
 
-const Experience = ({ activeEffectId, images = defaultImages }) => {
+const Experience = ({
+  activeEffectId,
+  images = defaultImages,
+  scrollProgressRef,
+  siteVariant,
+}) => {
   useEffect(() => {
     useTexture.preload(images);
   }, [images]);
@@ -14,10 +19,15 @@ const Experience = ({ activeEffectId, images = defaultImages }) => {
 
   return (
     <>
-      <ambientLight intensity={2.4} color="#ffffff" />
+      <ambientLight intensity={2.0} color="#ffffff" />
       <directionalLight position={[5, 8, 6]} intensity={1.8} color="#ffffff" />
       <Suspense fallback={null}>
-        <ActiveComponent key={activeEffect.id} images={images} />
+        <ActiveComponent
+          key={activeEffect.id}
+          images={images}
+          scrollProgressRef={scrollProgressRef}
+          siteVariant={siteVariant}
+        />
       </Suspense>
     </>
   );

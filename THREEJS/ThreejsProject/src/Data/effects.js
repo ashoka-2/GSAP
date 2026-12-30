@@ -20,6 +20,7 @@ import LiquidTextShaderEffect from "../components/effects/LiquidTextShaderEffect
 import ScrollSceneJourneyEffect from "../components/effects/ScrollSceneJourneyEffect.jsx";
 import MuseumDioramaScene from "../components/effects/MuseumDioramaScene.jsx";
 import CoffeeHeroScene from "../components/heroes/CoffeeHeroScene.jsx";
+import CoffeeSite from "../components/sites/CoffeeSite.jsx";
 import JuiceHeroScene from "../components/heroes/JuiceHeroScene.jsx";
 import MobileHeroScene from "../components/heroes/MobileHeroScene.jsx";
 import PerfumeHeroScene from "../components/heroes/PerfumeHeroScene.jsx";
@@ -197,30 +198,13 @@ export const EFFECTS = [
   },
   {
     id: "hero-coffee",
-    name: "Roastery Hero",
+    name: "KŌHĪ Roastery Site",
     category: "Hero",
-    description: "Coffee & matcha roastery hero with floating beans",
+    description: "3D ceramic cup + crema shader & ScrollTrigger ledger",
     usesScroll: false,
     bgGradient:
-      "radial-gradient(circle at 72% 45%, #4d2c17 0%, #1c110b 52%, #0c0806 100%)",
-    hero: {
-      eyebrow: "KŌHĪ ROASTERY • KYOTO & PORTLAND",
-      title: "Single-origin ritual,",
-      accentTitle: "slow roasted.",
-      subtitle:
-        "Ceremonial Uji matcha and micro-lot espresso roasted in small cast-iron batches for layered sweetness and velvet crema.",
-      accent: "#d98236",
-      variants: ["Single Origin", "Ceremonial Matcha", "Cold Steep"],
-      primaryCta: "Explore Roast",
-      secondaryCta: "Brew Guide",
-      ctaFeedback: "Roast batch #042 reserved",
-      secondaryFeedback: "93°C • 28s extraction guide opened",
-      metrics: [
-        { value: "1,950m", label: "Elevation" },
-        { value: "93°C", label: "Brew Temp" },
-        { value: "48h", label: "Roast-to-Ship" },
-      ],
-    },
+      "radial-gradient(circle at 75% 42%, #4a2a16 0%, #1c110b 54%, #0d0806 100%)",
+    siteComponent: CoffeeSite,
     component: CoffeeHeroScene,
   },
   {

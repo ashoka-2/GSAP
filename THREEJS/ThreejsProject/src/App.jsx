@@ -2,16 +2,16 @@ import { useGSAP } from "@gsap/react";
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Leva } from "leva";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Experience from "./components/Experience.jsx";
 import EffectIcon from "./components/shared/EffectIcon.jsx";
-import HeroOverlay from "./components/shared/HeroOverlay.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import { EFFECTS } from "./Data/effects.js";
 import { images } from "./Data/Images.js";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const isDev = import.meta.env.DEV;
 
@@ -43,8 +43,11 @@ const App = () => {
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 840);
   const [theme, setTheme] = useState("dark");
   const [activeEffectId, setActiveEffectId] = useState(EFFECTS[0].id);
+  const [siteVariant, setSiteVariant] = useState(0);
 
   const stageRef = useRef(null);
+  const siteScrollerRef = useRef(null);
+  const scrollProgressRef = useRef(0);
   const hudRef = useRef(null);
   const cursorRingRef = useRef(null);
 
@@ -53,13 +56,23 @@ const App = () => {
     EFFECTS.findIndex((effect) => effect.id === activeEffectId)
   );
   const activeEffect = EFFECTS[activeIndex] || EFFECTS[0];
+  const SiteComponent = activeEffect.siteComponent;
+
+  const selectEffect = useCallback((id) => {
+    setActiveEffectId(id);
+    setSiteVariant(0);
+    scrollProgressRef.current = 0;
+    if (siteScrollerRef.current) {
+      siteScrollerRef.current.scrollTop = 0;
+    }
+  }, []);
 
   const stepEffect = useCallback(
     (delta) => {
       const nextIndex = (activeIndex + delta + EFFECTS.length) % EFFECTS.length;
-      setActiveEffectId(EFFECTS[nextIndex].id);
+      selectEffect(EFFECTS[nextIndex].id);
     },
-    [activeIndex]
+    [activeIndex, selectEffect]
   );
 
   useEffect(() => {
@@ -160,10 +173,10 @@ const App = () => {
     { scope: stageRef }
   );
 
-  const handleHeroActionPulse = useCallback((actionType) => {
-    window.dispatchEvent(
-      new CustomEvent("hero-ui-action", { detail: { actionType } })
-    );
+  const handleSiteScroll = useCallback((event) => {
+    const el = event.currentTarget;
+    const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+    scrollProgressRef.current = el.scrollTop / maxScroll;
   }, []);
 
   return (
@@ -173,7 +186,7 @@ const App = () => {
       <Sidebar
         effects={EFFECTS}
         activeEffectId={activeEffectId}
-        onSelectEffect={setActiveEffectId}
+        onSelectEffect={selectEffect}
         isOpen={sidebarOpen}
         onToggle={() => setSidebarOpen((prev) => !prev)}
         theme={theme}
@@ -191,16 +204,15 @@ const App = () => {
             : undefined
         }
       >
-        {/* Studio cursor ring */}
         <div
           ref={cursorRingRef}
           aria-hidden="true"
-          className="pointer-events-none fixed top-0 left-0 z-15 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-pill border border-accent/55 opacity-0"
+          className="pointer-events-none fixed top-0 left-0 z-30 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-pill border border-accent/55 opacity-0"
           style={{ position: "absolute" }}
         />
 
-        {/* Top-left floating HUD bar */}
-        <div className="pointer-events-none absolute top-4 left-4 right-4 z-25 flex flex-wrap items-center justify-between gap-2">
+        {/* Top floating switcher HUD */}
+        <div className="pointer-events-none absolute top-4 left-4 right-4 z-30 flex flex-wrap items-center justify-between gap-2">
           <div className="pointer-events-auto flex items-center gap-2">
             {!sidebarOpen && (
               <button
@@ -248,18 +260,7 @@ const App = () => {
           </div>
         </div>
 
-        {/* Hero UI Overlay for Hero websites */}
-        {activeEffect.hero && (
-          <HeroOverlay
-            key={activeEffect.id}
-            hero={activeEffect.hero}
-            effectId={activeEffect.id}
-            onActionPulse={handleHeroActionPulse}
-          />
-        )}
-
-        {/* Bottom-center interaction hint pill (non-hero views) */}
-        {!activeEffect.hero && (
+        {!SiteComponent && (
           <div
             className="pointer-events-none absolute bottom-4 left-1/2 z-20 hidden h-9 -translate-x-1/2 items-center gap-2 rounded-pill border border-line bg-raised px-4 text-[12px] font-medium text-muted shadow-float md:inline-flex"
             aria-live="polite"
@@ -287,14 +288,45 @@ const App = () => {
           </button>
         )}
 
-        <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
-          <OrbitControls
-            makeDefault
-            enableDamping
-            enableZoom={!activeEffect.usesScroll}
-          />
-          <Experience activeEffectId={activeEffectId} images={images} />
-        </Canvas>
+        {SiteComponent ? (
+          <div
+            ref={siteScrollerRef}
+            onScroll={handleSiteScroll}
+            className="relative h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
+          >
+            {/* Sticky 3D WebGL stage */}
+            <div className="sticky top-0 left-0 h-screen w-full">
+              <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
+                <OrbitControls makeDefault enableDamping enableZoom={false} />
+                <Experience
+                  activeEffectId={activeEffectId}
+                  images={images}
+                  scrollProgressRef={scrollProgressRef}
+                  siteVariant={siteVariant}
+                />
+              </Canvas>
+            </div>
+
+            {/* Scrollable Awwwards Website Layers sitting over/after the hero */}
+            <div className="relative z-10 -mt-[100vh] pointer-events-none">
+              <SiteComponent
+                key={activeEffect.id}
+                scrollerRef={siteScrollerRef}
+                siteVariant={siteVariant}
+                onSelectVariant={setSiteVariant}
+              />
+            </div>
+          </div>
+        ) : (
+          <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
+            <OrbitControls
+              makeDefault
+              enableDamping
+              enableZoom={!activeEffect.usesScroll}
+            />
+            <Experience activeEffectId={activeEffectId} images={images} />
+          </Canvas>
+        )}
       </main>
     </div>
   );
