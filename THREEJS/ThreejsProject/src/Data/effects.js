@@ -10,6 +10,7 @@ import MosaicTilesEffect from "../components/effects/MosaicTilesEffect.jsx";
 import CubeGalleryEffect from "../components/effects/CubeGalleryEffect.jsx";
 import SphereGlobeEffect from "../components/effects/SphereGlobeEffect.jsx";
 import ParticleVortexEffect from "../components/effects/ParticleVortexEffect.jsx";
+import OrigamiFoldEffect from "../components/effects/OrigamiFoldEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -107,5 +108,13 @@ export const EFFECTS = [
     description: "Image sampled as GPU particles swirling in 3D",
     usesScroll: false,
     component: ParticleVortexEffect,
+  },
+  {
+    id: "origami-fold",
+    name: "Origami Accordion",
+    category: "Geometry",
+    description: "Hinged image strips folding in 3D concertina motion",
+    usesScroll: false,
+    component: OrigamiFoldEffect,
   },
 ];
