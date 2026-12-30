@@ -7,6 +7,7 @@ import ScrollDepthStackEffect from "../components/effects/ScrollDepthStackEffect
 import GlitchSplitEffect from "../components/effects/GlitchSplitEffect.jsx";
 import CylinderRingEffect from "../components/effects/CylinderRingEffect.jsx";
 import MosaicTilesEffect from "../components/effects/MosaicTilesEffect.jsx";
+import CubeGalleryEffect from "../components/effects/CubeGalleryEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -80,5 +81,13 @@ export const EFFECTS = [
     description: "UV-sliced 3D tile grid with wave flip & explode",
     usesScroll: false,
     component: MosaicTilesEffect,
+  },
+  {
+    id: "cube-gallery",
+    name: "3D Cube Gallery Wall",
+    category: "Geometry",
+    description: "Multi-textured 6-face cubes tumbling in waves",
+    usesScroll: false,
+    component: CubeGalleryEffect,
   },
 ];
