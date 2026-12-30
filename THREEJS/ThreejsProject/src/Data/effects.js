@@ -15,6 +15,7 @@ import CurvedShowcaseEffect from "../components/effects/CurvedShowcaseEffect.jsx
 import ImageMorphEffect from "../components/effects/ImageMorphEffect.jsx";
 import GooeyEffect from "../components/effects/GooeyEffect.jsx";
 import DepthParallaxEffect from "../components/effects/DepthParallaxEffect.jsx";
+import KineticTextEffect from "../components/effects/KineticTextEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -152,5 +153,13 @@ export const EFFECTS = [
     description: "Foreground over background with 3D parallax & Z-split",
     usesScroll: false,
     component: DepthParallaxEffect,
+  },
+  {
+    id: "kinetic-text",
+    name: "Kinetic 3D Typography",
+    category: "Text",
+    description: "Counter-rotating 3D text rings around core imagery",
+    usesScroll: false,
+    component: KineticTextEffect,
   },
 ];
