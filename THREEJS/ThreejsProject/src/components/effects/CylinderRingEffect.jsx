@@ -5,6 +5,7 @@ import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 
 const RingCard = ({
   url,
@@ -14,6 +15,7 @@ const RingCard = ({
   phase,
   hoverScale,
   bobAmount,
+  settingsRef,
   onRingDoubleClick,
 }) => {
   const texture = useTexture(url);
@@ -24,12 +26,15 @@ const RingCard = ({
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    const s = settingsRef.current;
 
     const bob = Math.sin(state.clock.elapsedTime * 1.4 + phase) * bobAmount;
     mesh.position.set(basePosition[0], basePosition[1] + bob, basePosition[2]);
     mesh.rotation.y = rotationY + clickAnimRef.current.spinY;
 
-    const targetScale = (hovered ? hoverScale : 1) + clickAnimRef.current.pop;
+    const hoverMult =
+      s.enableHover && hovered ? 1 + (hoverScale - 1) * s.hoverPower : 1;
+    const targetScale = hoverMult + clickAnimRef.current.pop;
     const nextScale = THREE.MathUtils.lerp(
       mesh.scale.x,
       targetScale,
@@ -46,6 +51,7 @@ const RingCard = ({
       rotation={[0, rotationY, 0]}
       onPointerOver={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableHover) return;
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
@@ -55,19 +61,22 @@ const RingCard = ({
       }}
       onClick={(event) => {
         event.stopPropagation();
+        const s = settingsRef.current;
+        if (!s.enableClick) return;
         gsap.to(clickAnimRef.current, {
-          spinY: `+=${Math.PI * 2}`,
+          spinY: `+=${Math.PI * 2 * s.clickPower}`,
           duration: 0.85,
           ease: "power3.out",
         });
         gsap.fromTo(
           clickAnimRef.current,
-          { pop: 0.25 },
+          { pop: 0.25 * s.clickPower },
           { pop: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
         );
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableDoubleClick) return;
         onRingDoubleClick();
       }}
     >
@@ -77,7 +86,7 @@ const RingCard = ({
 };
 
 /**
- * Reusable multi-tier 360-degree kinetic cylindrical image gallery with GSAP interactions.
+ * Reusable multi-tier 360-degree kinetic cylindrical image gallery with Leva hover/click controls.
  */
 const CylinderRingEffect = ({ images = defaultImages }) => {
   const {
@@ -106,6 +115,27 @@ const CylinderRingEffect = ({ images = defaultImages }) => {
 
   const groupRef = useRef();
   const spinBurstRef = useRef({ speed: 0, dir: 1 });
+
+  const handleRingDoubleClick = () => {
+    spinBurstRef.current.dir *= -1;
+    gsap.fromTo(
+      spinBurstRef.current,
+      { speed: 4.5 * spinBurstRef.current.dir * settingsRef.current.doubleClickPower },
+      { speed: 0, duration: 1.1, ease: "power3.out" }
+    );
+  };
+
+  const { settingsRef } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      gsap.fromTo(
+        spinBurstRef.current,
+        { speed: 2.2 * spinBurstRef.current.dir * settingsRef.current.clickPower },
+        { speed: 0, duration: 0.8, ease: "power3.out" }
+      );
+    },
+    onDoubleClickAction: handleRingDoubleClick,
+  });
 
   const geometry = useMemo(
     () => new THREE.PlaneGeometry(cardWidth, cardHeight),
@@ -149,15 +179,6 @@ const CylinderRingEffect = ({ images = defaultImages }) => {
     }
   });
 
-  const handleRingDoubleClick = () => {
-    spinBurstRef.current.dir *= -1;
-    gsap.fromTo(
-      spinBurstRef.current,
-      { speed: 4.5 * spinBurstRef.current.dir },
-      { speed: 0, duration: 1.1, ease: "power3.out" }
-    );
-  };
-
   return (
     <group ref={groupRef} rotation={[tiltAngle, 0, tiltAngle * 0.4]}>
       {cards.map((card) => (
@@ -170,6 +191,7 @@ const CylinderRingEffect = ({ images = defaultImages }) => {
           phase={card.phase}
           hoverScale={hoverScale}
           bobAmount={bobAmount}
+          settingsRef={settingsRef}
           onRingDoubleClick={handleRingDoubleClick}
         />
       ))}

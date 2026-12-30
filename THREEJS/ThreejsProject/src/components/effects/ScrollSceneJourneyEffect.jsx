@@ -5,6 +5,7 @@ import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 import { useVirtualScroll } from "../../hooks/useVirtualScroll.js";
 
 const JourneyStation = ({
@@ -16,6 +17,7 @@ const JourneyStation = ({
   portalGeo,
   accentColor,
   showPortals,
+  settingsRef,
 }) => {
   const texture = useTexture(url);
   const groupRef = useRef();
@@ -24,14 +26,16 @@ const JourneyStation = ({
 
   const handleClick = (event) => {
     event.stopPropagation();
-    if (!cardRef.current) return;
+    const s = settingsRef.current;
+    if (!s.enableClick || !cardRef.current) return;
+    const pop = 1 + 0.24 * s.clickPower;
     gsap.fromTo(
       cardRef.current.scale,
-      { x: 1.24, y: 1.24, z: 1.24 },
+      { x: pop, y: pop, z: pop },
       { x: 1, y: 1, z: 1, duration: 0.75, ease: "elastic.out(1, 0.5)" }
     );
     gsap.to(cardRef.current.rotation, {
-      y: `+=${Math.PI * 2}`,
+      y: `+=${Math.PI * 2 * s.clickPower}`,
       duration: 0.95,
       ease: "power3.out",
     });
@@ -39,7 +43,8 @@ const JourneyStation = ({
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
-    const targetScale = hovered ? 1.12 : 1;
+    const s = settingsRef.current;
+    const targetScale = s.enableHover && hovered ? 1 + 0.12 * s.hoverPower : 1;
     const next = THREE.MathUtils.lerp(
       groupRef.current.scale.x,
       targetScale,
@@ -55,6 +60,7 @@ const JourneyStation = ({
       rotation={[0, rotationY, 0]}
       onPointerOver={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableHover) return;
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
@@ -91,7 +97,7 @@ const JourneyStation = ({
 };
 
 /**
- * Reusable scroll-driven 3D spline scene moving through illuminated artwork stations.
+ * Reusable scroll-driven 3D spline scene with Leva hover/click/double-click controls.
  */
 const ScrollSceneJourneyEffect = ({ images = defaultImages }) => {
   const {
@@ -131,6 +137,24 @@ const ScrollSceneJourneyEffect = ({ images = defaultImages }) => {
 
   const worldRef = useRef();
   const surgeRef = useRef({ boost: 0 });
+
+  const { settingsRef } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      gsap.to(surgeRef.current, {
+        boost: `+=${0.06 * settingsRef.current.clickPower}`,
+        duration: 0.65,
+        ease: "power2.out",
+      });
+    },
+    onDoubleClickAction: () => {
+      gsap.to(surgeRef.current, {
+        boost: `+=${0.14 * settingsRef.current.doubleClickPower}`,
+        duration: 0.9,
+        ease: "power3.out",
+      });
+    },
+  });
 
   const curve = useMemo(() => {
     const pts = [];
@@ -202,8 +226,9 @@ const ScrollSceneJourneyEffect = ({ images = defaultImages }) => {
 
   const handleWorldDoubleClick = (event) => {
     event.stopPropagation();
+    if (!settingsRef.current.enableDoubleClick) return;
     gsap.to(surgeRef.current, {
-      boost: "+=0.14",
+      boost: `+=${0.14 * settingsRef.current.doubleClickPower}`,
       duration: 0.9,
       ease: "power3.out",
     });
@@ -240,6 +265,7 @@ const ScrollSceneJourneyEffect = ({ images = defaultImages }) => {
             portalGeo={portalGeo}
             accentColor={accentColor}
             showPortals={showPortals}
+            settingsRef={settingsRef}
           />
         ))}
       </group>

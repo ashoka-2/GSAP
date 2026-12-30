@@ -2,9 +2,10 @@ import { Float, Sparkles, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import gsap from "gsap";
 import { useControls } from "leva";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 
 const PedestalArtwork = ({
   url,
@@ -14,6 +15,7 @@ const PedestalArtwork = ({
   isSelected,
   accentColor,
   onSelect,
+  settingsRef,
   cardGeo,
   frameGeo,
   pedestalGeo,
@@ -28,8 +30,14 @@ const PedestalArtwork = ({
   useFrame((_, delta) => {
     const g = groupRef.current;
     if (!g) return;
-    const targetY = hovered || isSelected ? 0.35 : 0;
-    const targetScale = hovered ? 1.15 : isSelected ? 1.08 : 1;
+    const s = settingsRef.current;
+    const activeHover = s.enableHover && hovered;
+    const targetY = activeHover || isSelected ? 0.35 * s.hoverPower : 0;
+    const targetScale = activeHover
+      ? 1 + 0.15 * s.hoverPower
+      : isSelected
+        ? 1.08
+        : 1;
     const alpha = 1 - Math.exp(-8 * delta);
 
     g.position.y = THREE.MathUtils.lerp(g.position.y, targetY, alpha);
@@ -44,6 +52,7 @@ const PedestalArtwork = ({
       rotation={[0, angle, 0]}
       onPointerOver={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableHover) return;
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
@@ -53,6 +62,7 @@ const PedestalArtwork = ({
       }}
       onClick={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableClick) return;
         onSelect(index);
       }}
     >
@@ -74,7 +84,7 @@ const PedestalArtwork = ({
 };
 
 /**
- * Reusable interactive 3D museum diorama stage with centerpiece promotion & GSAP bursts.
+ * Reusable interactive 3D museum diorama stage with Leva hover/click/double-click controls.
  */
 const MuseumDioramaScene = ({ images = defaultImages }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -91,22 +101,10 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
     satelliteCount: { value: 7, min: 3, max: 12, step: 1, label: "Pedestals" },
     orbitRadius: { value: 4.6, min: 2.5, max: 7, step: 0.1, label: "Orbit Radius" },
     orbitSpeed: { value: 0.18, min: -1, max: 1, step: 0.02, label: "Orbit Speed" },
-    spotlightIntensity: {
-      value: 35,
-      min: 5,
-      max: 80,
-      step: 1,
-      label: "Spot Light",
-    },
+    spotlightIntensity: { value: 35, min: 5, max: 80, step: 1, label: "Spot Light" },
     accentColor: { value: "#3566ef", label: "Accent Light" },
     showSparkles: { value: true, label: "Atmosphere" },
-    floorRoughness: {
-      value: 0.25,
-      min: 0.05,
-      max: 0.9,
-      step: 0.05,
-      label: "Floor Gloss",
-    },
+    floorRoughness: { value: 0.25, min: 0.05, max: 0.9, step: 0.05, label: "Floor Gloss" },
   });
 
   const heroTexture = useTexture(images[selectedIndex % images.length]);
@@ -114,7 +112,7 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
   const heroRef = useRef();
   const haloRef = useRef();
 
-  const handleSelect = (index) => {
+  const handleSelect = useCallback((index) => {
     setSelectedIndex(index);
     if (heroRef.current) {
       gsap.fromTo(
@@ -128,10 +126,9 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
         ease: "power3.out",
       });
     }
-  };
+  }, []);
 
-  const handleDoubleClickShow = (event) => {
-    event.stopPropagation();
+  const handleDoubleClickShow = useCallback(() => {
     setSelectedIndex((prev) => (prev + 1) % images.length);
     if (heroRef.current) {
       gsap.to(heroRef.current.rotation, {
@@ -155,7 +152,15 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
         }
       );
     }
-  };
+  }, [images.length]);
+
+  const { settingsRef } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      handleSelect((selectedIndex + 1) % images.length);
+    },
+    onDoubleClickAction: handleDoubleClickShow,
+  });
 
   const cardGeo = useMemo(() => new THREE.PlaneGeometry(1.55, 2.05), []);
   const frameGeo = useMemo(() => new THREE.BoxGeometry(1.7, 2.2, 0.06), []);
@@ -191,7 +196,13 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
   );
 
   return (
-    <group onDoubleClick={handleDoubleClickShow}>
+    <group
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        if (!settingsRef.current.enableDoubleClick) return;
+        handleDoubleClickShow();
+      }}
+    >
       <spotLight
         position={[0, 7, 3]}
         angle={0.55}
@@ -201,16 +212,17 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
       />
       <pointLight position={[0, 1.2, 0]} intensity={8} color={accentColor} />
 
-      {/* Center Hero Monolith */}
       <Float speed={1.6} rotationIntensity={0.08} floatIntensity={0.25}>
         <group
           ref={heroRef}
           position={[0, 0.45, 0]}
           onClick={(event) => {
             event.stopPropagation();
+            if (!settingsRef.current.enableClick) return;
             handleSelect((selectedIndex + 1) % images.length);
           }}
           onPointerOver={() => {
+            if (!settingsRef.current.enableHover) return;
             document.body.style.cursor = "pointer";
           }}
           onPointerOut={() => {
@@ -230,7 +242,6 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
         </group>
       </Float>
 
-      {/* Halo Ring */}
       <mesh
         ref={haloRef}
         position={[0, -2.28, 0]}
@@ -240,7 +251,6 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
         <meshBasicMaterial color={accentColor} transparent opacity={0.45} />
       </mesh>
 
-      {/* Studio Floor */}
       <mesh position={[0, -2.3, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[14, 64]} />
         <meshStandardMaterial
@@ -250,7 +260,6 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
         />
       </mesh>
 
-      {/* Orbiting Pedestal Artworks */}
       <group ref={orbitRef}>
         {satellites.map((sat) => (
           <PedestalArtwork
@@ -262,6 +271,7 @@ const MuseumDioramaScene = ({ images = defaultImages }) => {
             isSelected={sat.index === selectedIndex % satelliteCount}
             accentColor={accentColor}
             onSelect={handleSelect}
+            settingsRef={settingsRef}
             cardGeo={cardGeo}
             frameGeo={frameGeo}
             pedestalGeo={pedestalGeo}

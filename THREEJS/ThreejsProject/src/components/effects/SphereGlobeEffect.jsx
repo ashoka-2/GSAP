@@ -5,6 +5,7 @@ import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 
 const GlobeCard = ({
   url,
@@ -14,12 +15,13 @@ const GlobeCard = ({
   pulseAmount,
   hoverScale,
   phase,
+  settingsRef,
   onGlobeDoubleClick,
 }) => {
   const texture = useTexture(url);
   const meshRef = useRef();
   const [hovered, setHovered] = useState(false);
-  const clickAnimRef = useRef({ pop: 0, spinZ: 0 });
+  const clickAnimRef = useRef({ pop: 0 });
 
   const quaternion = useMemo(() => {
     const dummy = new THREE.Object3D();
@@ -31,6 +33,7 @@ const GlobeCard = ({
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    const s = settingsRef.current;
 
     const r =
       radius +
@@ -38,7 +41,9 @@ const GlobeCard = ({
       clickAnimRef.current.pop * 0.9;
     mesh.position.copy(unitDir).multiplyScalar(r);
 
-    const targetScale = (hovered ? hoverScale : 1) + clickAnimRef.current.pop * 0.25;
+    const hoverMult =
+      s.enableHover && hovered ? 1 + (hoverScale - 1) * s.hoverPower : 1;
+    const targetScale = hoverMult + clickAnimRef.current.pop * 0.25;
     const nextScale = THREE.MathUtils.lerp(
       mesh.scale.x,
       targetScale,
@@ -55,6 +60,7 @@ const GlobeCard = ({
       position={[unitDir.x * radius, unitDir.y * radius, unitDir.z * radius]}
       onPointerOver={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableHover) return;
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
@@ -64,14 +70,17 @@ const GlobeCard = ({
       }}
       onClick={(event) => {
         event.stopPropagation();
+        const s = settingsRef.current;
+        if (!s.enableClick) return;
         gsap.fromTo(
           clickAnimRef.current,
-          { pop: 1 },
+          { pop: s.clickPower },
           { pop: 0, duration: 0.85, ease: "elastic.out(1, 0.5)" }
         );
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableDoubleClick) return;
         onGlobeDoubleClick();
       }}
     >
@@ -81,7 +90,7 @@ const GlobeCard = ({
 };
 
 /**
- * Reusable Fibonacci-lattice 3D globe with hover focus, click pop, and double-click surge.
+ * Reusable Fibonacci-lattice 3D globe with Leva hover/click/double-click controls.
  */
 const SphereGlobeEffect = ({ images = defaultImages }) => {
   const {
@@ -106,6 +115,27 @@ const SphereGlobeEffect = ({ images = defaultImages }) => {
 
   const groupRef = useRef();
   const burstRef = useRef({ speed: 0, dir: 1 });
+
+  const handleGlobeDoubleClick = () => {
+    burstRef.current.dir *= -1;
+    gsap.fromTo(
+      burstRef.current,
+      { speed: 4.5 * burstRef.current.dir * settingsRef.current.doubleClickPower },
+      { speed: 0, duration: 1.1, ease: "power3.out" }
+    );
+  };
+
+  const { settingsRef } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      gsap.fromTo(
+        burstRef.current,
+        { speed: 2.4 * burstRef.current.dir * settingsRef.current.clickPower },
+        { speed: 0, duration: 0.8, ease: "power3.out" }
+      );
+    },
+    onDoubleClickAction: handleGlobeDoubleClick,
+  });
 
   const geometry = useMemo(
     () => new THREE.PlaneGeometry(cardWidth, cardHeight),
@@ -147,15 +177,6 @@ const SphereGlobeEffect = ({ images = defaultImages }) => {
     }
   });
 
-  const handleGlobeDoubleClick = () => {
-    burstRef.current.dir *= -1;
-    gsap.fromTo(
-      burstRef.current,
-      { speed: 4.5 * burstRef.current.dir },
-      { speed: 0, duration: 1.1, ease: "power3.out" }
-    );
-  };
-
   return (
     <group ref={groupRef}>
       {nodes.map((node) => (
@@ -168,6 +189,7 @@ const SphereGlobeEffect = ({ images = defaultImages }) => {
           pulseAmount={pulseAmount}
           hoverScale={hoverScale}
           phase={node.phase}
+          settingsRef={settingsRef}
           onGlobeDoubleClick={handleGlobeDoubleClick}
         />
       ))}

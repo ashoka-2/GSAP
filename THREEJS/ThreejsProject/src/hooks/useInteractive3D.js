@@ -1,9 +1,10 @@
 import gsap from "gsap";
+import { button, folder, useControls } from "leva";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Reusable GSAP-driven 3D pointer interaction hook supporting
- * hover, pointer move, click pulse/toggle, and double-click burst.
+ * Reusable GSAP-driven 3D pointer interaction hook with built-in Leva
+ * Hover, Click, and Double-Click controls for every effect.
  */
 export function useInteractive3D({
   hoverDuration = 0.35,
@@ -25,6 +26,108 @@ export function useInteractive3D({
     pointerY: 0,
   });
 
+  const callbacksRef = useRef({ onClickAction, onDoubleClickAction });
+  const settingsRef = useRef({
+    enableHover: true,
+    hoverPower: 1,
+    enableClick: true,
+    clickPower: 1,
+    enableDoubleClick: true,
+    doubleClickPower: 1,
+  });
+
+  useEffect(() => {
+    callbacksRef.current = { onClickAction, onDoubleClickAction };
+  }, [onClickAction, onDoubleClickAction]);
+
+  const triggerClick = useCallback(() => {
+    const s = settingsRef.current;
+    if (!s.enableClick) return;
+
+    setToggled((prev) => !prev);
+    setClickCount((prev) => prev + 1);
+
+    gsap.fromTo(
+      animRef.current,
+      { clickPulse: s.clickPower },
+      { clickPulse: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
+    );
+    if (clickSpin !== 0) {
+      gsap.to(animRef.current, {
+        spinY: `+=${clickSpin * s.clickPower}`,
+        duration: 0.85,
+        ease: "power3.out",
+      });
+    }
+
+    if (callbacksRef.current.onClickAction) {
+      callbacksRef.current.onClickAction();
+    }
+  }, [clickSpin]);
+
+  const triggerDoubleClick = useCallback(() => {
+    const s = settingsRef.current;
+    if (!s.enableDoubleClick) return;
+
+    gsap.fromTo(
+      animRef.current,
+      { doubleClickBurst: doubleClickBurstScale * s.doubleClickPower },
+      { doubleClickBurst: 0, duration: 1.0, ease: "elastic.out(1, 0.45)" }
+    );
+    gsap.to(animRef.current, {
+      spinY: `+=${Math.PI * 2 * Math.max(0.5, s.doubleClickPower)}`,
+      duration: 1.05,
+      ease: "power4.inOut",
+    });
+
+    if (callbacksRef.current.onDoubleClickAction) {
+      callbacksRef.current.onDoubleClickAction();
+    }
+  }, [doubleClickBurstScale]);
+
+  const interactionControls = useControls("Hover & Click Controls", {
+    Hover: folder(
+      {
+        enableHover: { value: true, label: "Enable Hover" },
+        hoverPower: { value: 1, min: 0, max: 2.5, step: 0.05, label: "Hover Strength" },
+      },
+      { collapsed: false }
+    ),
+    Click: folder(
+      {
+        enableClick: { value: true, label: "Enable Click" },
+        clickPower: { value: 1, min: 0, max: 2.5, step: 0.05, label: "Click Power" },
+        "Test Click": button(() => triggerClick()),
+      },
+      { collapsed: false }
+    ),
+    "Double Click": folder(
+      {
+        enableDoubleClick: { value: true, label: "Enable DblClick" },
+        doubleClickPower: {
+          value: 1,
+          min: 0,
+          max: 2.5,
+          step: 0.05,
+          label: "DblClick Power",
+        },
+        "Test Double Click": button(() => triggerDoubleClick()),
+      },
+      { collapsed: true }
+    ),
+  });
+
+  useEffect(() => {
+    settingsRef.current = {
+      enableHover: interactionControls.enableHover,
+      hoverPower: interactionControls.hoverPower,
+      enableClick: interactionControls.enableClick,
+      clickPower: interactionControls.clickPower,
+      enableDoubleClick: interactionControls.enableDoubleClick,
+      doubleClickPower: interactionControls.doubleClickPower,
+    };
+  }, [interactionControls]);
+
   useEffect(() => {
     const state = animRef.current;
     return () => {
@@ -35,10 +138,12 @@ export function useInteractive3D({
   const onPointerOver = useCallback(
     (event) => {
       event.stopPropagation();
+      const s = settingsRef.current;
+      if (!s.enableHover) return;
       setHovered(true);
       document.body.style.cursor = "pointer";
       gsap.to(animRef.current, {
-        hover: 1,
+        hover: s.hoverPower,
         duration: hoverDuration,
         ease: "power3.out",
         overwrite: "auto",
@@ -61,6 +166,7 @@ export function useInteractive3D({
   }, [hoverDuration]);
 
   const onPointerMove = useCallback((event) => {
+    if (!settingsRef.current.enableHover) return;
     if (event.uv) {
       animRef.current.pointerX = (event.uv.x - 0.5) * 2;
       animRef.current.pointerY = (event.uv.y - 0.5) * 2;
@@ -70,46 +176,17 @@ export function useInteractive3D({
   const onClick = useCallback(
     (event) => {
       event.stopPropagation();
-      setToggled((prev) => !prev);
-      setClickCount((prev) => prev + 1);
-
-      gsap.fromTo(
-        animRef.current,
-        { clickPulse: 1 },
-        { clickPulse: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
-      );
-      gsap.to(animRef.current, {
-        spinY: `+=${clickSpin}`,
-        duration: 0.85,
-        ease: "power3.out",
-      });
-
-      if (onClickAction) {
-        onClickAction(event);
-      }
+      triggerClick();
     },
-    [clickSpin, onClickAction]
+    [triggerClick]
   );
 
   const onDoubleClick = useCallback(
     (event) => {
       event.stopPropagation();
-      gsap.fromTo(
-        animRef.current,
-        { doubleClickBurst: doubleClickBurstScale },
-        { doubleClickBurst: 0, duration: 1.0, ease: "elastic.out(1, 0.45)" }
-      );
-      gsap.to(animRef.current, {
-        spinY: `+=${Math.PI * 2}`,
-        duration: 1.05,
-        ease: "power4.inOut",
-      });
-
-      if (onDoubleClickAction) {
-        onDoubleClickAction(event);
-      }
+      triggerDoubleClick();
     },
-    [doubleClickBurstScale, onDoubleClickAction]
+    [triggerDoubleClick]
   );
 
   return {
@@ -117,6 +194,10 @@ export function useInteractive3D({
     toggled,
     clickCount,
     animRef,
+    settingsRef,
+    interactionControls,
+    triggerClick,
+    triggerDoubleClick,
     bindInteractions: {
       onPointerOver,
       onPointerOut,

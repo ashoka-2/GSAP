@@ -5,6 +5,7 @@ import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 import { useVirtualScroll } from "../../hooks/useVirtualScroll.js";
 
 const DepthCard = ({
@@ -14,6 +15,7 @@ const DepthCard = ({
   total,
   paramsRef,
   scrollRef,
+  settingsRef,
   onDoubleClickCorridor,
 }) => {
   const texture = useTexture(url);
@@ -28,6 +30,7 @@ const DepthCard = ({
     if (!mesh || !mat) return;
 
     const { depthSpacing, arcSpread, tiltAngle, hoverScale } = paramsRef.current;
+    const s = settingsRef.current;
     const totalDepth = total * depthSpacing;
     const offset = scrollRef.current.current;
 
@@ -50,7 +53,9 @@ const DepthCard = ({
       side * 0.04 * normalized
     );
 
-    const targetScale = (hovered ? hoverScale : 1) + clickAnimRef.current.pop;
+    const hoverMult =
+      s.enableHover && hovered ? 1 + (hoverScale - 1) * s.hoverPower : 1;
+    const targetScale = hoverMult + clickAnimRef.current.pop;
     const nextScale = THREE.MathUtils.lerp(
       mesh.scale.x,
       targetScale,
@@ -69,6 +74,7 @@ const DepthCard = ({
       geometry={geometry}
       onPointerOver={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableHover) return;
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
@@ -78,19 +84,22 @@ const DepthCard = ({
       }}
       onClick={(event) => {
         event.stopPropagation();
+        const s = settingsRef.current;
+        if (!s.enableClick) return;
         gsap.to(clickAnimRef.current, {
-          spinY: `+=${Math.PI * 2}`,
+          spinY: `+=${Math.PI * 2 * s.clickPower}`,
           duration: 0.85,
           ease: "power3.out",
         });
         gsap.fromTo(
           clickAnimRef.current,
-          { pop: 0.24 },
+          { pop: 0.24 * s.clickPower },
           { pop: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
         );
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableDoubleClick) return;
         onDoubleClickCorridor();
       }}
     >
@@ -105,7 +114,7 @@ const DepthCard = ({
 };
 
 /**
- * Reusable Z-depth perspective corridor driven by scroll with hover, click, and double-click surge.
+ * Reusable Z-depth perspective corridor driven by scroll with Leva hover/click/double-click controls.
  */
 const ScrollDepthStackEffect = ({ images = defaultImages }) => {
   const {
@@ -145,6 +154,26 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
     autoSpeed,
   });
 
+  const handleDoubleClickCorridor = () => {
+    gsap.to(scrollRef.current, {
+      target: scrollRef.current.target + depthSpacing * 3 * settingsRef.current.doubleClickPower,
+      duration: 1.0,
+      ease: "power3.out",
+    });
+  };
+
+  const { settingsRef } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      gsap.to(scrollRef.current, {
+        target: scrollRef.current.target + depthSpacing * settingsRef.current.clickPower,
+        duration: 0.75,
+        ease: "power2.out",
+      });
+    },
+    onDoubleClickAction: handleDoubleClickCorridor,
+  });
+
   const paramsRef = useRef({ depthSpacing, arcSpread, tiltAngle, hoverScale });
   useEffect(() => {
     paramsRef.current = { depthSpacing, arcSpread, tiltAngle, hoverScale };
@@ -170,14 +199,6 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
     [count, images]
   );
 
-  const handleDoubleClickCorridor = () => {
-    gsap.to(scrollRef.current, {
-      target: scrollRef.current.target + depthSpacing * 3,
-      duration: 1.0,
-      ease: "power3.out",
-    });
-  };
-
   return (
     <group>
       {items.map((item, i) => (
@@ -189,6 +210,7 @@ const ScrollDepthStackEffect = ({ images = defaultImages }) => {
           total={count}
           paramsRef={paramsRef}
           scrollRef={scrollRef}
+          settingsRef={settingsRef}
           onDoubleClickCorridor={handleDoubleClickCorridor}
         />
       ))}

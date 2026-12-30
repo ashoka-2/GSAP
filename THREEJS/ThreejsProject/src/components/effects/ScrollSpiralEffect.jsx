@@ -5,6 +5,7 @@ import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 import { useVirtualScroll } from "../../hooks/useVirtualScroll.js";
 
 const SpiralCard = ({
@@ -14,6 +15,7 @@ const SpiralCard = ({
   total,
   paramsRef,
   scrollRef,
+  settingsRef,
   onDoubleClickSpiral,
 }) => {
   const texture = useTexture(url);
@@ -26,6 +28,7 @@ const SpiralCard = ({
     if (!mesh) return;
 
     const { radius, turns, verticalSpan, tilt, hoverScale } = paramsRef.current;
+    const s = settingsRef.current;
     const progress = scrollRef.current.current;
 
     const baseT = index / total;
@@ -41,7 +44,9 @@ const SpiralCard = ({
     mesh.rotation.set(tilt * centeredT, angle + clickAnimRef.current.spinY, 0);
 
     const focus = 1 - Math.min(Math.abs(centeredT) * 1.4, 0.55);
-    const targetScale = focus * (hovered ? hoverScale : 1) + clickAnimRef.current.pop;
+    const hoverMult =
+      s.enableHover && hovered ? 1 + (hoverScale - 1) * s.hoverPower : 1;
+    const targetScale = focus * hoverMult + clickAnimRef.current.pop;
     const nextScale = THREE.MathUtils.lerp(
       mesh.scale.x,
       targetScale,
@@ -56,6 +61,7 @@ const SpiralCard = ({
       geometry={geometry}
       onPointerOver={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableHover) return;
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
@@ -65,19 +71,22 @@ const SpiralCard = ({
       }}
       onClick={(event) => {
         event.stopPropagation();
+        const s = settingsRef.current;
+        if (!s.enableClick) return;
         gsap.to(clickAnimRef.current, {
-          spinY: `+=${Math.PI * 2}`,
+          spinY: `+=${Math.PI * 2 * s.clickPower}`,
           duration: 0.85,
           ease: "power3.out",
         });
         gsap.fromTo(
           clickAnimRef.current,
-          { pop: 0.28 },
+          { pop: 0.28 * s.clickPower },
           { pop: 0, duration: 0.75, ease: "elastic.out(1, 0.5)" }
         );
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableDoubleClick) return;
         onDoubleClickSpiral();
       }}
     >
@@ -87,7 +96,7 @@ const SpiralCard = ({
 };
 
 /**
- * Reusable 3D helical spiral gallery driven by scroll, with hover focus, click spin, and double-click surge.
+ * Reusable 3D helical spiral gallery driven by scroll, with Leva hover/click/double-click controls.
  */
 const ScrollSpiralEffect = ({ images = defaultImages }) => {
   const {
@@ -129,10 +138,40 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
     autoSpeed,
   });
 
+  const handleDoubleClickSpiral = () => {
+    gsap.to(scrollRef.current, {
+      target: scrollRef.current.target + 0.35 * settingsRef.current.doubleClickPower,
+      duration: 0.9,
+      ease: "power3.out",
+    });
+  };
+
+  const { animRef, settingsRef } = useInteractive3D({
+    clickSpin: Math.PI * 0.3,
+    onClickAction: () => {
+      gsap.to(scrollRef.current, {
+        target: scrollRef.current.target + 0.12 * settingsRef.current.clickPower,
+        duration: 0.6,
+        ease: "power2.out",
+      });
+    },
+    onDoubleClickAction: handleDoubleClickSpiral,
+  });
+
+  const groupRef = useRef();
   const paramsRef = useRef({ radius, turns, verticalSpan, tilt, hoverScale });
   useEffect(() => {
     paramsRef.current = { radius, turns, verticalSpan, tilt, hoverScale };
   }, [radius, turns, verticalSpan, tilt, hoverScale]);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(
+      groupRef.current.rotation.y,
+      animRef.current.spinY,
+      1 - Math.exp(-6 * delta)
+    );
+  });
 
   const geometry = useMemo(
     () => new THREE.PlaneGeometry(cardWidth, cardHeight),
@@ -154,16 +193,8 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
     [count, images]
   );
 
-  const handleDoubleClickSpiral = () => {
-    gsap.to(scrollRef.current, {
-      target: scrollRef.current.target + 0.35,
-      duration: 0.9,
-      ease: "power3.out",
-    });
-  };
-
   return (
-    <group>
+    <group ref={groupRef}>
       {items.map((item, i) => (
         <SpiralCard
           key={item.key}
@@ -173,6 +204,7 @@ const ScrollSpiralEffect = ({ images = defaultImages }) => {
           total={count}
           paramsRef={paramsRef}
           scrollRef={scrollRef}
+          settingsRef={settingsRef}
           onDoubleClickSpiral={handleDoubleClickSpiral}
         />
       ))}

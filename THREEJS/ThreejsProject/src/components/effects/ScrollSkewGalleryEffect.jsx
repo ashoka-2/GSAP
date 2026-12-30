@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { useControls } from "leva";
 import React, { useMemo, useRef, useState } from "react";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 import { useVirtualScroll } from "../../hooks/useVirtualScroll.js";
 import ShaderImagePlane from "../shared/ShaderImagePlane.jsx";
 
@@ -59,7 +60,7 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 /**
- * Reusable infinite scroll rail with GLSL velocity bend, hover pop, and GSAP click surge.
+ * Reusable infinite scroll rail with GLSL velocity bend and Leva hover/click/double-click controls.
  */
 const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
   const [hoveredIdx, setHoveredIdx] = useState(null);
@@ -109,6 +110,24 @@ const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
   const stride = (isHorizontal ? cardWidth : cardHeight) + gap;
   const totalSpan = images.length * stride;
 
+  const { settingsRef, interactionControls } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      gsap.to(scrollRef.current, {
+        target: scrollRef.current.target + stride * settingsRef.current.clickPower,
+        duration: 0.85,
+        ease: "power3.out",
+      });
+    },
+    onDoubleClickAction: () => {
+      gsap.to(scrollRef.current, {
+        target: scrollRef.current.target + stride * 3 * settingsRef.current.doubleClickPower,
+        duration: 1.0,
+        ease: "power4.out",
+      });
+    },
+  });
+
   useFrame(() => {
     velocityRef.current = scrollRef.current.velocity;
     const group = railRef.current;
@@ -134,6 +153,10 @@ const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
     [images]
   );
 
+  const activeHoverScale = interactionControls.enableHover
+    ? 1 + (hoverScale - 1) * interactionControls.hoverPower
+    : 1;
+
   return (
     <group ref={railRef}>
       {items.map((item, idx) => (
@@ -146,17 +169,18 @@ const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
           height={cardHeight}
           widthSegments={32}
           heightSegments={32}
-          scale={hoveredIdx === idx ? hoverScale : 1}
+          scale={hoveredIdx === idx ? activeHoverScale : 1}
           uniforms={{
             uVelocity: 0,
             uCurveStrength: curveStrength,
             uSkewStrength: skewStrength,
             uRgbShift: rgbShift,
             uHorizontal: isHorizontal ? 1 : 0,
-            uHover: hoveredIdx === idx ? 1 : 0,
+            uHover: hoveredIdx === idx && interactionControls.enableHover ? interactionControls.hoverPower : 0,
           }}
           onPointerOver={(event) => {
             event.stopPropagation();
+            if (!interactionControls.enableHover) return;
             setHoveredIdx(idx);
             document.body.style.cursor = "pointer";
           }}
@@ -166,6 +190,7 @@ const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
           }}
           onClick={(event) => {
             event.stopPropagation();
+            if (!interactionControls.enableClick) return;
             gsap.to(scrollRef.current, {
               target: idx * stride,
               duration: 0.9,
@@ -174,8 +199,9 @@ const ScrollSkewGalleryEffect = ({ images = defaultImages }) => {
           }}
           onDoubleClick={(event) => {
             event.stopPropagation();
+            if (!interactionControls.enableDoubleClick) return;
             gsap.to(scrollRef.current, {
-              target: scrollRef.current.target + stride * 3,
+              target: scrollRef.current.target + stride * 3 * interactionControls.doubleClickPower,
               duration: 1.0,
               ease: "power4.out",
             });

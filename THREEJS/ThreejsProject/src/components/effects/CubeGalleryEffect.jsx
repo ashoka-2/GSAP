@@ -5,6 +5,7 @@ import { useControls } from "leva";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { images as defaultImages } from "../../Data/Images.js";
+import { useInteractive3D } from "../../hooks/useInteractive3D.js";
 
 const TexturedCube = ({
   textures,
@@ -17,6 +18,7 @@ const TexturedCube = ({
   metalness,
   roughness,
   faceOffset,
+  settingsRef,
   onWallDoubleClick,
 }) => {
   const meshRef = useRef();
@@ -35,6 +37,7 @@ const TexturedCube = ({
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    const s = settingsRef.current;
 
     const t = state.clock.elapsedTime;
     mesh.rotation.x += delta * spinSpeedX;
@@ -45,7 +48,8 @@ const TexturedCube = ({
       Math.sin(t * 1.5 + phase) * waveDepth +
       kickRef.current.pop * 1.4;
 
-    const targetScale = (hovered ? 1.24 : 1) + kickRef.current.pop * 0.25;
+    const hoverMult = s.enableHover && hovered ? 1 + 0.24 * s.hoverPower : 1;
+    const targetScale = hoverMult + kickRef.current.pop * 0.25;
     const nextScale = THREE.MathUtils.lerp(
       mesh.scale.x,
       targetScale,
@@ -62,6 +66,7 @@ const TexturedCube = ({
       rotation={[phase * 0.5, phase * 0.8, 0]}
       onPointerOver={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableHover) return;
         setHovered(true);
         document.body.style.cursor = "pointer";
       }}
@@ -71,14 +76,17 @@ const TexturedCube = ({
       }}
       onClick={(event) => {
         event.stopPropagation();
+        const s = settingsRef.current;
+        if (!s.enableClick) return;
         gsap.fromTo(
           kickRef.current,
-          { rot: 0.35, pop: 1 },
+          { rot: 0.35 * s.clickPower, pop: s.clickPower },
           { rot: 0, pop: 0, duration: 0.85, ease: "elastic.out(1, 0.5)" }
         );
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
+        if (!settingsRef.current.enableDoubleClick) return;
         onWallDoubleClick();
       }}
     >
@@ -96,7 +104,7 @@ const TexturedCube = ({
 };
 
 /**
- * Reusable matrix of 6-sided multi-textured 3D cubes with hover, click tumble, and double-click wave.
+ * Reusable matrix of 6-sided multi-textured 3D cubes with Leva hover/click/double-click controls.
  */
 const CubeGalleryEffect = ({ images = defaultImages }) => {
   const {
@@ -123,6 +131,28 @@ const CubeGalleryEffect = ({ images = defaultImages }) => {
 
   const textures = useTexture(images);
   const wallRef = useRef();
+
+  const handleWallDoubleClick = () => {
+    if (!wallRef.current) return;
+    gsap.to(wallRef.current.rotation, {
+      y: `+=${Math.PI * settingsRef.current.doubleClickPower}`,
+      duration: 0.9,
+      ease: "power3.inOut",
+    });
+  };
+
+  const { settingsRef } = useInteractive3D({
+    clickSpin: 0,
+    onClickAction: () => {
+      if (!wallRef.current) return;
+      gsap.fromTo(
+        wallRef.current.scale,
+        { x: 1.08, y: 1.08, z: 1.08 },
+        { x: 1, y: 1, z: 1, duration: 0.7, ease: "elastic.out(1, 0.5)" }
+      );
+    },
+    onDoubleClickAction: handleWallDoubleClick,
+  });
 
   const geometry = useMemo(
     () => new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize),
@@ -154,15 +184,6 @@ const CubeGalleryEffect = ({ images = defaultImages }) => {
     return items;
   }, [gridCols, gridRows, spacing]);
 
-  const handleWallDoubleClick = () => {
-    if (!wallRef.current) return;
-    gsap.to(wallRef.current.rotation, {
-      y: `+=${Math.PI}`,
-      duration: 0.9,
-      ease: "power3.inOut",
-    });
-  };
-
   return (
     <group ref={wallRef}>
       {cubes.map((cube) => (
@@ -178,6 +199,7 @@ const CubeGalleryEffect = ({ images = defaultImages }) => {
           metalness={metalness}
           roughness={roughness}
           faceOffset={cube.faceOffset}
+          settingsRef={settingsRef}
           onWallDoubleClick={handleWallDoubleClick}
         />
       ))}
