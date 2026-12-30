@@ -1,6 +1,8 @@
 import gsap from "gsap";
 import { button, folder, useControls } from "leva";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+
+const interactionBus = new EventTarget();
 
 /**
  * Reusable GSAP-driven 3D pointer interaction hook with built-in Leva
@@ -13,6 +15,7 @@ export function useInteractive3D({
   onClickAction,
   onDoubleClickAction,
 } = {}) {
+  const instanceId = useId();
   const [hovered, setHovered] = useState(false);
   const [toggled, setToggled] = useState(false);
   const [clickCount, setClickCount] = useState(0);
@@ -85,6 +88,20 @@ export function useInteractive3D({
     }
   }, [doubleClickBurstScale]);
 
+  useEffect(() => {
+    const handleClickEvent = () => triggerClick();
+    const handleDblClickEvent = () => triggerDoubleClick();
+    const clickEvt = `click-${instanceId}`;
+    const dblEvt = `dblclick-${instanceId}`;
+
+    interactionBus.addEventListener(clickEvt, handleClickEvent);
+    interactionBus.addEventListener(dblEvt, handleDblClickEvent);
+    return () => {
+      interactionBus.removeEventListener(clickEvt, handleClickEvent);
+      interactionBus.removeEventListener(dblEvt, handleDblClickEvent);
+    };
+  }, [instanceId, triggerClick, triggerDoubleClick]);
+
   const interactionControls = useControls("Hover & Click Controls", {
     Hover: folder(
       {
@@ -97,7 +114,9 @@ export function useInteractive3D({
       {
         enableClick: { value: true, label: "Enable Click" },
         clickPower: { value: 1, min: 0, max: 2.5, step: 0.05, label: "Click Power" },
-        "Test Click": button(() => triggerClick()),
+        "Test Click": button(() =>
+          interactionBus.dispatchEvent(new CustomEvent(`click-${instanceId}`))
+        ),
       },
       { collapsed: false }
     ),
@@ -111,7 +130,9 @@ export function useInteractive3D({
           step: 0.05,
           label: "DblClick Power",
         },
-        "Test Double Click": button(() => triggerDoubleClick()),
+        "Test Double Click": button(() =>
+          interactionBus.dispatchEvent(new CustomEvent(`dblclick-${instanceId}`))
+        ),
       },
       { collapsed: true }
     ),

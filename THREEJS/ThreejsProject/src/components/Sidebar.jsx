@@ -5,7 +5,7 @@ import EffectIcon from "./shared/EffectIcon.jsx";
 
 gsap.registerPlugin(useGSAP);
 
-const CATEGORIES = ["All", "Layout", "Shader", "Scroll", "Geometry", "Text", "Scene"];
+const CATEGORIES = ["All", "Hero", "Layout", "Shader", "Scroll", "Geometry", "Text", "Scene"];
 
 const CloseIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">

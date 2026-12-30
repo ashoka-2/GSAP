@@ -6,6 +6,7 @@ import { Leva } from "leva";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Experience from "./components/Experience.jsx";
 import EffectIcon from "./components/shared/EffectIcon.jsx";
+import HeroOverlay from "./components/shared/HeroOverlay.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import { EFFECTS } from "./Data/effects.js";
 import { images } from "./Data/Images.js";
@@ -159,6 +160,12 @@ const App = () => {
     { scope: stageRef }
   );
 
+  const handleHeroActionPulse = useCallback((actionType) => {
+    window.dispatchEvent(
+      new CustomEvent("hero-ui-action", { detail: { actionType } })
+    );
+  }, []);
+
   return (
     <div className="relative flex h-screen w-full bg-bg text-text">
       <Leva hidden={!isDev || !showDebug} />
@@ -175,7 +182,15 @@ const App = () => {
         }
       />
 
-      <main ref={stageRef} className="relative h-full min-w-0 flex-1 overflow-hidden bg-bg">
+      <main
+        ref={stageRef}
+        className="relative h-full min-w-0 flex-1 overflow-hidden bg-bg transition-[background] duration-500 ease-ui"
+        style={
+          activeEffect.bgGradient
+            ? { background: activeEffect.bgGradient }
+            : undefined
+        }
+      >
         {/* Studio cursor ring */}
         <div
           ref={cursorRingRef}
@@ -185,8 +200,8 @@ const App = () => {
         />
 
         {/* Top-left floating HUD bar */}
-        <div className="absolute top-4 left-4 right-4 z-25 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div className="flex items-center gap-2 pointer-events-auto">
+        <div className="pointer-events-none absolute top-4 left-4 right-4 z-25 flex flex-wrap items-center justify-between gap-2">
+          <div className="pointer-events-auto flex items-center gap-2">
             {!sidebarOpen && (
               <button
                 type="button"
@@ -233,18 +248,30 @@ const App = () => {
           </div>
         </div>
 
-        {/* Bottom-center interaction hint pill */}
-        <div
-          className="pointer-events-none absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-pill border border-line bg-raised px-4 h-9 text-[12px] font-medium text-muted shadow-float md:inline-flex"
-          aria-live="polite"
-        >
-          <span className="h-1.5 w-1.5 rounded-pill bg-accent" />
-          <span>
-            {activeEffect.usesScroll
-              ? "Scroll to move • Hover • Click • Double-Click"
-              : "Hover • Click • Double-Click • Drag to orbit"}
-          </span>
-        </div>
+        {/* Hero UI Overlay for Hero websites */}
+        {activeEffect.hero && (
+          <HeroOverlay
+            key={activeEffect.id}
+            hero={activeEffect.hero}
+            effectId={activeEffect.id}
+            onActionPulse={handleHeroActionPulse}
+          />
+        )}
+
+        {/* Bottom-center interaction hint pill (non-hero views) */}
+        {!activeEffect.hero && (
+          <div
+            className="pointer-events-none absolute bottom-4 left-1/2 z-20 hidden h-9 -translate-x-1/2 items-center gap-2 rounded-pill border border-line bg-raised px-4 text-[12px] font-medium text-muted shadow-float md:inline-flex"
+            aria-live="polite"
+          >
+            <span className="h-1.5 w-1.5 rounded-pill bg-accent" />
+            <span>
+              {activeEffect.usesScroll
+                ? "Scroll to move • Hover • Click • Double-Click"
+                : "Hover • Click • Double-Click • Drag to orbit"}
+            </span>
+          </div>
+        )}
 
         {isDev && (
           <button
