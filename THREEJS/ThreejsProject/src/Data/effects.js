@@ -16,6 +16,7 @@ import ImageMorphEffect from "../components/effects/ImageMorphEffect.jsx";
 import GooeyEffect from "../components/effects/GooeyEffect.jsx";
 import DepthParallaxEffect from "../components/effects/DepthParallaxEffect.jsx";
 import KineticTextEffect from "../components/effects/KineticTextEffect.jsx";
+import LiquidTextShaderEffect from "../components/effects/LiquidTextShaderEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -161,5 +162,13 @@ export const EFFECTS = [
     description: "Counter-rotating 3D text rings around core imagery",
     usesScroll: false,
     component: KineticTextEffect,
+  },
+  {
+    id: "liquid-text",
+    name: "Liquid Shader Text",
+    category: "Text",
+    description: "Refractive chrome typography with click cycling",
+    usesScroll: false,
+    component: LiquidTextShaderEffect,
   },
 ];
