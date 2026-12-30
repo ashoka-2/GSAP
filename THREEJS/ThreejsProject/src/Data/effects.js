@@ -2,6 +2,7 @@ import FanGroup from "../components/FanGroup.jsx";
 import ClothWaveEffect from "../components/effects/ClothWaveEffect.jsx";
 import LiquidRippleEffect from "../components/effects/LiquidRippleEffect.jsx";
 import ScrollSpiralEffect from "../components/effects/ScrollSpiralEffect.jsx";
+import ScrollSkewGalleryEffect from "../components/effects/ScrollSkewGalleryEffect.jsx";
 
 export const EFFECTS = [
   {
@@ -35,5 +36,13 @@ export const EFFECTS = [
     description: "Helical 3D image spiral driven by scroll",
     usesScroll: true,
     component: ScrollSpiralEffect,
+  },
+  {
+    id: "scroll-skew",
+    name: "Scroll Velocity Skew",
+    category: "Scroll",
+    description: "Infinite rail that bends & warps with scroll speed",
+    usesScroll: true,
+    component: ScrollSkewGalleryEffect,
   },
 ];
