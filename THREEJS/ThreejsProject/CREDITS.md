@@ -4,10 +4,11 @@ All third-party 3D models, botanical photography, and typefaces used across the 
 
 ---
 
-## 1. 3D Models (`public/models/`)
+## 1. 3D Models & Video Sequence (`public/`)
 
-- **Site A — VETIVA (`/vetiva`):**
-  - Bespoke procedural WebGL crystal & horological flacon assembly (`VetivaBottle.jsx`: 24-flute `LatheGeometry` bottle with seamless seam normals, opaque vertex-shaded amber core, curved cotton-rag canvas label, brushed brass collar, and 12-facet smoked crystal stopper). No third-party mesh required.
+- **Site A — VETIVA (`/vetiva` — `public/vetiva/`):**
+  - Scroll-scrubbed cinema stage sourced from `gemini_generated_video_08be913f.mp4` (`10.0s → 20.0s` segment trimmed into intra-frame `vetiva-10-20.mp4` and extracted into `180` optimized WebP frames in `public/vetiva/frames/` via `ffmpeg`).
+  - Botanical macro plates (`vetiver.webp`, `rose.webp`, `amber-resin.webp`) paired in the Ingredients Atelier Dossier below the cinema stage.
 - **Site B — HALDEN (`/halden`):**
   - Bespoke procedural multi-layer open-back acoustic monitor (`HaldenHeadphones.jsx`: spring-steel headband, pebbled lambskin ear cushions, perforated CNC aluminum grilles, copper voice coils, neodymium drivers, cobalt acoustic PCB, and GLSL frequency rings). No third-party mesh required.
 - **Site C — MALA (`/mala`):**

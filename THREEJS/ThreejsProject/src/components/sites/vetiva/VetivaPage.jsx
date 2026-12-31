@@ -2,74 +2,36 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLenisScrollTrigger } from "../../../hooks/useLenisScrollTrigger.js";
-import { VetivaLoader, VetivaWebGLFallback } from "./VetivaFallback.jsx";
+import { VetivaDossierAndFooter, VetivaNavbar } from "./VetivaDossierAndFooter.jsx";
+import VetivaVideoCanvas from "./VetivaVideoCanvas.jsx";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
-const VetivaScene = lazy(() => import("./VetivaScene.jsx"));
-
-function checkWebGLSupport() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
-    );
-  } catch {
-    return false;
-  }
-}
-
-const BOTANICALS = [
-  {
-    src: "/vetiva/vetiver.webp",
-    title: "Haitian vetiver root",
-    origin: "Les Cayes harvest",
-    posClass: "left-[5%] top-[14%] md:left-[7%] md:top-[18%]",
-    depth: 1.0,
-  },
-  {
-    src: "/vetiva/rose.webp",
-    title: "Damascus rose",
-    origin: "Dawn petal extraction",
-    posClass: "right-[5%] top-[16%] md:right-[7%] md:top-[16%]",
-    depth: 1.35,
-  },
-  {
-    src: "/vetiva/amber-resin.webp",
-    title: "Amber resin",
-    origin: "Aged warm fixative",
-    posClass: "left-[8%] bottom-[13%] md:left-[11%] md:bottom-[14%]",
-    depth: 0.85,
-  },
-];
-
 /**
- * VETIVA Stage 2 Experience (/vetiva): Lenis smooth scroll + pinned GSAP ScrollTrigger
- * choreography, SplitText intro, botanical depth plates, and high-contrast ink thresholds.
+ * VETIVA (/vetiva): Scroll-scrubbed cinema built around the 10s–20s sequence of
+ * gemini_generated_video_08be913f.mp4, synchronized GSAP chapters, fixed atelier navbar,
+ * botanical dossier sections, and multi-column footer.
  */
 const VetivaPage = () => {
-  const hasWebGL = useMemo(() => checkWebGLSupport(), []);
-  const trackRef = useRef(null);
+  const pageRef = useRef(null);
+  const cinemaTrackRef = useRef(null);
   const introTitleRef = useRef(null);
-  const headerRef = useRef(null);
-  const arrivalRef = useRef(null);
-  const uncorkRef = useRef(null);
-  const notesRef = useRef(null);
-  const infusionRef = useRef(null);
-  const sealedRef = useRef(null);
-  const botanicalRefs = useRef([]);
+  const progressBarRef = useRef(null);
+
+  const c0Ref = useRef(null);
+  const c25Ref = useRef(null);
+  const c50Ref = useRef(null);
+  const c75Ref = useRef(null);
+  const c100Ref = useRef(null);
 
   const scrollStateRef = useRef({ progress: 0 });
-  const pointerRef = useRef({ x: 0, y: 0 });
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth < 768 : false
   );
 
-  useLenisScrollTrigger({ enabled: true });
+  const lenisRef = useLenisScrollTrigger({ enabled: true });
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
@@ -77,69 +39,56 @@ const VetivaPage = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => {
-    const onPointerMove = (e) => {
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-      pointerRef.current.x = nx;
-      pointerRef.current.y = ny;
+  const handleJumpSection = useCallback(
+    (target) => {
+      const scrollToPos = (y) => {
+        if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1.2 });
+        else window.scrollTo({ top: y, behavior: "smooth" });
+      };
 
-      botanicalRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const depth = BOTANICALS[idx]?.depth ?? 1;
-        gsap.to(el, {
-          x: nx * 16 * depth,
-          y: ny * 12 * depth,
-          duration: 0.65,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      });
-    };
+      if (target === "hero") {
+        scrollToPos(0);
+        return;
+      }
 
-    const onTouchMove = (e) => {
-      const t = e.touches?.[0];
-      if (!t) return;
-      pointerRef.current.x = (t.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      pointerRef.current.y = (t.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-    };
+      if (target === "accord" && cinemaTrackRef.current) {
+        const trackTop = cinemaTrackRef.current.getBoundingClientRect().top + window.scrollY;
+        const maxTrack = Math.max(cinemaTrackRef.current.offsetHeight - window.innerHeight, 0);
+        scrollToPos(trackTop + maxTrack * 0.5);
+        return;
+      }
 
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("touchmove", onTouchMove);
-    };
-  }, []);
+      const domTarget = document.getElementById(target);
+      if (domTarget) {
+        if (lenisRef.current) lenisRef.current.scrollTo(domTarget, { offset: -64, duration: 1.25 });
+        else domTarget.scrollIntoView({ behavior: "smooth" });
+      }
+    },
+    [lenisRef]
+  );
 
   useGSAP(
     () => {
       let splitInstance;
       const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
-      // 1. Intro SplitText reveal on arrival headline
       if (introTitleRef.current && !prefersReduced) {
         splitInstance = SplitText.create(introTitleRef.current, {
           type: "lines,words",
           mask: "lines",
           autoSplit: true,
-          onSplit: (self) => {
-            return gsap.from(self.lines, {
+          onSplit: (self) =>
+            gsap.from(self.lines, {
               yPercent: 105,
               opacity: 0,
-              duration: 0.95,
+              duration: 0.9,
               stagger: 0.1,
               ease: "power3.out",
-            });
-          },
+            }),
         });
       }
 
-      // 2. Discrete opacity/ink envelopes aligned with background thresholds:
-      // 0.00..0.32 oxblood (#F3E9E4 ink)
-      // 0.41..0.59 ivory (#3B0A14 ink)
-      // 0.66..1.00 oxblood (#F3E9E4 ink)
-      const updateChapterLayers = (p) => {
+      const updateCinemaChapters = (p) => {
         const setLayer = (el, vis, yOffset = 0) => {
           if (!el) return;
           el.style.opacity = vis.toFixed(3);
@@ -147,258 +96,218 @@ const VetivaPage = () => {
           el.style.pointerEvents = vis > 0.25 ? "auto" : "none";
         };
 
-        // Arrival: 0 -> 0.16 fade out by 0.21
-        const aVis = 1 - gsap.utils.clamp(0, 1, (p - 0.12) / 0.09);
-        setLayer(arrivalRef.current, aVis, -p * 60);
-
-        // Uncork: visible 0.18 -> 0.34 (well before ivory background switches at 0.35..0.40)
-        const uIn = gsap.utils.clamp(0, 1, (p - 0.17) / 0.06);
-        const uOut = 1 - gsap.utils.clamp(0, 1, (p - 0.29) / 0.05);
-        setLayer(uncorkRef.current, uIn * uOut, (1 - uIn) * 24 - (1 - uOut) * 24);
-
-        // Botanical Notes on ivory: strictly inside 0.41 -> 0.59 so contrast stays >10:1
-        const nIn = gsap.utils.clamp(0, 1, (p - 0.405) / 0.05);
-        const nOut = 1 - gsap.utils.clamp(0, 1, (p - 0.545) / 0.045);
-        const nVis = nIn * nOut;
-        setLayer(notesRef.current, nVis, (1 - nIn) * 26);
-
-        // Infusion: strictly inside 0.66 -> 0.86 after oxblood ground restores
-        const iIn = gsap.utils.clamp(0, 1, (p - 0.655) / 0.06);
-        const iOut = 1 - gsap.utils.clamp(0, 1, (p - 0.82) / 0.05);
-        setLayer(infusionRef.current, iIn * iOut, (1 - iIn) * 24);
-
-        // Sealed finale: 0.86 -> 1.00
-        const sIn = gsap.utils.clamp(0, 1, (p - 0.855) / 0.065);
-        setLayer(sealedRef.current, sIn, (1 - sIn) * 22);
-
-        // Header ink flip strictly inside ivory chapter (0.40..0.60)
-        if (headerRef.current) {
-          const onIvory = p >= 0.39 && p <= 0.61;
-          headerRef.current.style.color = onIvory ? "#3B0A14" : "#F3E9E4";
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${gsap.utils.clamp(0, 1, p).toFixed(4)})`;
         }
+
+        // 0% (10.0s): Suspended teardrop bottle inside swirling amber ribbons & VETIVA serif
+        setLayer(c0Ref.current, 1 - gsap.utils.clamp(0, 1, (p - 0.11) / 0.08), -p * 36);
+
+        // 25% (12.2s): Camera enters ribbed crystal wall into amber core
+        const vIn = gsap.utils.clamp(0, 1, (p - 0.17) / 0.06);
+        const vOut = 1 - gsap.utils.clamp(0, 1, (p - 0.30) / 0.06);
+        setLayer(c25Ref.current, vIn * vOut, (1 - vIn) * 18);
+
+        // 50% (14.5s): Submerged VETIVA / ROSA / AMBRA chamber with roots, petals, amber resin
+        const aIn = gsap.utils.clamp(0, 1, (p - 0.38) / 0.06);
+        const aOut = 1 - gsap.utils.clamp(0, 1, (p - 0.56) / 0.06);
+        setLayer(c50Ref.current, aIn * aOut, (1 - aIn) * 18);
+
+        // 75% (17.3s): Suspended drop falling onto mirror surface & crown splash
+        const dIn = gsap.utils.clamp(0, 1, (p - 0.65) / 0.06);
+        const dOut = 1 - gsap.utils.clamp(0, 1, (p - 0.81) / 0.06);
+        setLayer(c75Ref.current, dIn * dOut, (1 - dIn) * 18);
+
+        // 100% (19.5s): Flacon rises on concentric gold ripples before entering atelier dossier
+        const eIn = gsap.utils.clamp(0, 1, (p - 0.86) / 0.06);
+        setLayer(c100Ref.current, eIn, (1 - eIn) * 18);
       };
 
-      updateChapterLayers(0);
+      updateCinemaChapters(0);
 
       ScrollTrigger.create({
-        trigger: trackRef.current,
+        trigger: cinemaTrackRef.current,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.65,
+        scrub: 0.45,
         onUpdate: (self) => {
           scrollStateRef.current.progress = self.progress;
-          updateChapterLayers(self.progress);
+          updateCinemaChapters(self.progress);
         },
       });
 
-      return () => {
-        splitInstance?.revert();
-      };
+      return () => splitInstance?.revert();
     },
-    { scope: trackRef }
+    { scope: pageRef }
   );
 
   return (
     <div
-      ref={trackRef}
-      className="relative min-h-[500vh] w-full bg-[#3B0A14] text-[#F3E9E4]"
+      ref={pageRef}
+      className="relative w-full bg-[#140605] text-[#F3E9E4]"
       style={{ fontFamily: "'Jost', sans-serif" }}
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Persistent 3D WebGL stage */}
-        <div className="absolute inset-0 z-0">
-          {hasWebGL ? (
-            <Suspense fallback={<VetivaLoader />}>
-              <VetivaScene
-                scrollStateRef={scrollStateRef}
-                pointerRef={pointerRef}
-                isMobile={isMobile}
-              />
-            </Suspense>
-          ) : (
-            <VetivaWebGLFallback />
-          )}
-        </div>
+      <VetivaNavbar onJumpSection={handleJumpSection} />
 
-        {/* Quiet Top Navigation */}
-        <header
-          ref={headerRef}
-          className="pointer-events-none absolute top-0 left-0 right-0 z-30 flex h-16 items-center justify-between px-6 transition-colors duration-200 md:px-12"
-          style={{ color: "#F3E9E4" }}
-        >
-          <Link
-            to="/"
-            className="pointer-events-auto text-[24px] font-black tracking-[-0.02em] transition-opacity hover:opacity-75"
-            style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
+      {/* Act I — 520vh Scroll-Scrubbed Cinema Sequence (10.0s to 20.0s) */}
+      <section ref={cinemaTrackRef} className="relative h-[520vh] w-full">
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <div className="absolute inset-0 z-0">
+            <VetivaVideoCanvas scrollStateRef={scrollStateRef} isMobile={isMobile} />
+          </div>
+
+          {/* 0% (10.0s) — Hero Arrival */}
+          <div
+            ref={c0Ref}
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-8 md:px-14 md:pb-12"
           >
-            Vetiva
-          </Link>
-          <div className="pointer-events-auto flex items-center gap-6 text-[13px] opacity-80">
-            <Link to="/halden" className="transition-opacity hover:opacity-100">
-              Next: Halden
-            </Link>
-            <Link to="/" className="transition-opacity hover:opacity-100">
-              Index
-            </Link>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="max-w-xl">
+                <p className="text-[13px] tracking-[0.04em] text-[#D8B78E]">
+                  Extrait de Parfum, Grasse
+                </p>
+                <h1
+                  ref={introTitleRef}
+                  className="mt-2 text-[clamp(2.5rem,5.4vw,5.2rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_12px_32px_rgba(12,4,3,0.85)]"
+                  style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
+                >
+                  Root, resin,
+                  <br />
+                  <span className="italic text-[#D99A9F]">warm amber.</span>
+                </h1>
+              </div>
+
+              <div className="flex flex-col items-start gap-3 md:items-end md:text-right">
+                <p className="max-w-xs text-[14px] leading-relaxed text-[#F3E9E4]/82">
+                  Haitian vetiver root, Damascus rose petal, and fossilized Baltic amber macerated inside fluted French crystal.
+                </p>
+                <span className="text-[12px] tracking-[0.08em] text-[#D8B78E]">
+                  Scroll to distil ↓
+                </span>
+              </div>
+            </div>
           </div>
-        </header>
 
-        {/* Chapter 0% — Arrival */}
-        <section
-          ref={arrivalRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-9 md:justify-center md:px-14 md:pb-0"
-        >
-          <div className="w-full md:max-w-[74vw]">
-            <h1
-              ref={introTitleRef}
-              className="text-[clamp(3.2rem,7.8vw,7.5rem)] leading-[0.86] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_14px_38px_rgba(20,2,6,0.55)]"
-              style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
-            >
-              Root, resin,
-              <br />
-              <span className="italic text-[#D99A9F]">warm amber.</span>
-            </h1>
-            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#F3E9E4]/85 md:text-[16px]">
-              Haitian vetiver, Damascus rose, and fossilized amber resin macerated into warm glass.
-            </p>
-          </div>
-        </section>
-
-        {/* Chapter 25% — Uncorking */}
-        <section
-          ref={uncorkRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 opacity-0 md:justify-center md:px-14 md:pb-0"
-        >
-          <div className="w-full md:ml-2 md:max-w-[68vw]">
-            <h2
-              className="text-[clamp(3rem,7.8vw,7.6rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_12px_34px_rgba(20,2,6,0.5)]"
-              style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
-            >
-              Lifted in
-              <br />
-              <span className="italic text-[#C97B2D]">heavy crystal.</span>
-            </h2>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#F3E9E4]/85">
-              A 12-facet smoked stopper and turned brass collar release the atomizer core, exposing aged amber extract inside fluted French glass.
-            </p>
-          </div>
-        </section>
-
-        {/* Chapter 50% — Botanical Deconstruction on Ivory (#F3E9E4 ground, #3B0A14 ink) */}
-        <section
-          ref={notesRef}
-          className="pointer-events-none absolute inset-0 z-10 opacity-0"
-        >
-          {/* Floating CC BY-SA Botanical Macro Specimens with pointer parallax */}
-          {BOTANICALS.map((item, idx) => (
-            <figure
-              key={item.title}
-              ref={(el) => {
-                botanicalRefs.current[idx] = el;
-              }}
-              className={`absolute hidden w-36 overflow-hidden border border-[#3B0A14]/18 bg-[#F3E9E4] shadow-[0_18px_40px_rgba(28,4,9,0.16)] sm:block lg:w-44 ${item.posClass}`}
-            >
-              <img
-                src={item.src}
-                alt={item.title}
-                className="aspect-[4/5] w-full object-cover"
-                loading="lazy"
-              />
-              <figcaption className="px-3 py-2 text-[11px] leading-tight text-[#3B0A14]">
-                <span className="block font-medium">{item.title}</span>
-                <span className="text-[#3B0A14]/65">{item.origin}</span>
-              </figcaption>
-            </figure>
-          ))}
-
-          {/* Mobile + Desktop Central Editorial Notes Overlay */}
-          <div className="flex h-full flex-col justify-end px-6 pb-6 md:items-end md:justify-end md:px-14 md:pb-10">
-            <div className="w-full md:max-w-[54vw] md:text-right">
+          {/* 25% (12.2s) — Entering Crystal Flutes */}
+          <div
+            ref={c25Ref}
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 opacity-0 md:px-14 md:pb-12"
+          >
+            <div className="max-w-lg">
+              <p className="text-[13px] tracking-[0.04em] text-[#D8B78E]">Crystal vessel</p>
               <h2
-                className="text-[clamp(2.4rem,5.8vw,5.4rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#3B0A14]"
+                className="mt-2 text-[clamp(2.3rem,5vw,4.6rem)] leading-[0.9] font-black tracking-[-0.025em] text-[#F3E9E4] drop-shadow-[0_12px_32px_rgba(12,4,3,0.85)]"
                 style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
               >
-                Three raw elements,
+                Twelve ribs of
                 <br />
-                nothing synthetic.
+                <span className="italic text-[#D8B78E]">annealed amber.</span>
               </h2>
+              <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-[#F3E9E4]/82">
+                Stepping inside the heavy optical glass reveals glowing currents suspended cleanly in oil.
+              </p>
             </div>
+          </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-2 sm:hidden">
-              {BOTANICALS.map((item) => (
-                <div
-                  key={item.title}
-                  className="overflow-hidden border border-[#3B0A14]/15 bg-[#F3E9E4]"
+          {/* 50% (14.5s) — The Accord (Submerged Roots, Rose, Amber Resin) */}
+          <div
+            ref={c50Ref}
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-8 opacity-0 md:px-14 md:pb-12"
+          >
+            <div className="flex flex-col justify-between gap-4 border-t border-[#D8B78E]/25 pt-4 md:flex-row md:items-end">
+              <div>
+                <p className="text-[13px] tracking-[0.04em] text-[#D8B78E]">
+                  The submerged accord
+                </p>
+                <h2
+                  className="mt-1.5 text-[clamp(2.1rem,4.6vw,4.2rem)] leading-[0.92] font-black tracking-[-0.025em] text-[#F3E9E4]"
+                  style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
                 >
-                  <img
-                    src={item.src}
-                    alt={item.title}
-                    className="aspect-[5/4] w-full object-cover"
-                    loading="lazy"
-                  />
-                  <p className="px-1.5 py-1.5 text-[10px] leading-tight font-medium text-[#3B0A14]">
-                    {item.title}
-                  </p>
+                  Vetiva, Rosa, Ambra
+                </h2>
+              </div>
+              <div className="grid max-w-md grid-cols-3 gap-4 text-[12px] text-[#F3E9E4]/85">
+                <div>
+                  <span className="block font-medium text-[#D8B78E]">Base</span>
+                  Haitian Vetiver
                 </div>
-              ))}
+                <div>
+                  <span className="block font-medium text-[#D99A9F]">Heart</span>
+                  Damascus Rose
+                </div>
+                <div>
+                  <span className="block font-medium text-[#C97B2D]">Fixative</span>
+                  Amber Resin
+                </div>
+              </div>
             </div>
           </div>
-        </section>
 
-        {/* Chapter 75% — Reassembly & Infusion */}
-        <section
-          ref={infusionRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 opacity-0 md:items-end md:justify-center md:px-14 md:pb-0"
-        >
-          <div className="w-full md:max-w-[64vw] md:text-right">
-            <h2
-              className="text-[clamp(3rem,7.8vw,7.4rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_12px_34px_rgba(20,2,6,0.5)]"
-              style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
-            >
-              Sealed at
-              <br />
-              <span className="italic text-[#D99A9F]">nightfall.</span>
-            </h2>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#F3E9E4]/85 md:ml-auto">
-              Eight weeks in cool dark stone let smoky vetiver roots settle into resinous amber warmth.
-            </p>
-          </div>
-        </section>
-
-        {/* Chapter 100% — Sealed Edition */}
-        <section
-          ref={sealedRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-9 opacity-0 md:justify-center md:px-14 md:pb-0"
-        >
-          <div className="w-full md:max-w-[68vw]">
-            <h2
-              className="text-[clamp(3.3rem,8.2vw,7.8rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_12px_34px_rgba(20,2,6,0.5)]"
-              style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
-            >
-              Vetiva
-              <br />
-              Extrait
-            </h2>
-            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#F3E9E4]/85">
-              Haitian vetiver root, Damascus rose, and amber resin. Fluted 50 ml crystal flacon.
-            </p>
-            <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-4">
-              <Link
-                to="/halden"
-                className="inline-flex h-11 items-center border border-[#F3E9E4] bg-[#F3E9E4] px-6 text-[13px] font-medium text-[#3B0A14] transition-colors hover:bg-transparent hover:text-[#F3E9E4]"
+          {/* 75% (17.3s) — Single Drop Crown Splash */}
+          <div
+            ref={c75Ref}
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 opacity-0 md:items-end md:px-14 md:pb-12"
+          >
+            <div className="max-w-lg md:text-right">
+              <p className="text-[13px] tracking-[0.04em] text-[#D8B78E]">
+                Pure concentration
+              </p>
+              <h2
+                className="mt-2 text-[clamp(2.4rem,5.2vw,4.8rem)] leading-[0.9] font-black tracking-[-0.025em] text-[#F3E9E4] drop-shadow-[0_12px_32px_rgba(12,4,3,0.85)]"
+                style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
               >
-                Explore Halden
-              </Link>
-              <Link
-                to="/"
-                className="inline-flex h-11 items-center border border-[#D99A9F]/40 px-6 text-[13px] text-[#F3E9E4] transition-colors hover:border-[#F3E9E4]"
-              >
-                All Studies
-              </Link>
+                One molten
+                <br />
+                <span className="italic text-[#D8B78E]">first drop.</span>
+              </h2>
+              <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-[#F3E9E4]/82 md:ml-auto">
+                Unfiltered 28% oil extrait draws petal spices and charred root fibers onto mirror glass ripples.
+              </p>
             </div>
           </div>
-        </section>
-      </div>
+
+          {/* 100% (19.5s) — Emerged Flacon & Bridge into Atelier Dossier */}
+          <div
+            ref={c100Ref}
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-8 opacity-0 md:px-14 md:pb-10"
+          >
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <h2
+                  className="text-[clamp(2.2rem,4.6vw,4.3rem)] leading-[0.92] font-black tracking-[-0.025em] text-[#F3E9E4]"
+                  style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
+                >
+                  Bottled after <span className="italic text-[#D8B78E]">eight weeks.</span>
+                </h2>
+              </div>
+              <div className="pointer-events-auto flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => handleJumpSection("ingredients")}
+                  className="inline-flex h-10 cursor-pointer items-center border border-[#D8B78E]/65 bg-[#140605]/80 px-5 text-[12px] tracking-[0.12em] uppercase text-[#F3E9E4] transition-colors hover:bg-[#D8B78E] hover:text-[#140605]"
+                >
+                  Explore Ingredients ↓
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Cinema Scrub Progress Hairline */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[2px] bg-[#D8B78E]/15"
+          >
+            <div
+              ref={progressBarRef}
+              className="h-full w-full origin-left bg-[#D8B78E]"
+              style={{ transform: "scaleX(0)" }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Act II — Editorial Botanical Dossier, Extraction Ledger, Reserve Selector & Footer */}
+      <VetivaDossierAndFooter onJumpSection={handleJumpSection} />
     </div>
   );
 };
