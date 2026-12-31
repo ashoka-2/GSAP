@@ -228,7 +228,7 @@ const VetivaPage = () => {
         >
           <Link
             to="/"
-            className="pointer-events-auto text-[22px] tracking-[0.02em] transition-opacity hover:opacity-75"
+            className="pointer-events-auto text-[24px] font-black tracking-[-0.02em] transition-opacity hover:opacity-75"
             style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
           >
             Vetiva
@@ -246,21 +246,19 @@ const VetivaPage = () => {
         {/* Chapter 0% — Arrival */}
         <section
           ref={arrivalRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 md:justify-center md:px-14 md:pb-0"
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-9 md:justify-center md:px-14 md:pb-0"
         >
-          <div className="max-w-lg md:max-w-[36rem]">
+          <div className="w-full md:max-w-[74vw]">
             <h1
               ref={introTitleRef}
-              className="text-[clamp(2.4rem,5.8vw,5.2rem)] leading-[0.94] font-normal tracking-[-0.02em] text-[#F3E9E4]"
+              className="text-[clamp(3.2rem,7.8vw,7.5rem)] leading-[0.86] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_14px_38px_rgba(20,2,6,0.55)]"
               style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
             >
               Root, resin,
               <br />
-              and suspended
-              <br />
-              <span className="italic text-[#D99A9F]">amber.</span>
+              <span className="italic text-[#D99A9F]">warm amber.</span>
             </h1>
-            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#F3E9E4]/80 md:text-[16px]">
+            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#F3E9E4]/85 md:text-[16px]">
               Haitian vetiver, Damascus rose, and fossilized amber resin macerated into warm glass.
             </p>
           </div>
@@ -269,18 +267,18 @@ const VetivaPage = () => {
         {/* Chapter 25% — Uncorking */}
         <section
           ref={uncorkRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-12 opacity-0 md:justify-center md:px-14 md:pb-0"
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 opacity-0 md:justify-center md:px-14 md:pb-0"
         >
-          <div className="max-w-md md:ml-4">
+          <div className="w-full md:ml-2 md:max-w-[68vw]">
             <h2
-              className="text-[clamp(2.2rem,5.2vw,4.5rem)] leading-[0.98] font-normal text-[#F3E9E4]"
+              className="text-[clamp(3rem,7.8vw,7.6rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_12px_34px_rgba(20,2,6,0.5)]"
               style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
             >
               Lifted in
               <br />
               <span className="italic text-[#C97B2D]">heavy crystal.</span>
             </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#F3E9E4]/82">
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#F3E9E4]/85">
               A 12-facet smoked stopper and turned brass collar release the atomizer core, exposing aged amber extract inside fluted French glass.
             </p>
           </div>
@@ -314,10 +312,10 @@ const VetivaPage = () => {
           ))}
 
           {/* Mobile + Desktop Central Editorial Notes Overlay */}
-          <div className="flex h-full flex-col justify-end px-6 pb-6 md:items-end md:justify-end md:px-14 md:pb-12">
-            <div className="max-w-md md:text-right">
+          <div className="flex h-full flex-col justify-end px-6 pb-6 md:items-end md:justify-end md:px-14 md:pb-10">
+            <div className="w-full md:max-w-[54vw] md:text-right">
               <h2
-                className="text-[clamp(1.9rem,4.2vw,3.4rem)] leading-[0.98] font-normal text-[#3B0A14]"
+                className="text-[clamp(2.4rem,5.8vw,5.4rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#3B0A14]"
                 style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
               >
                 Three raw elements,
@@ -350,18 +348,18 @@ const VetivaPage = () => {
         {/* Chapter 75% — Reassembly & Infusion */}
         <section
           ref={infusionRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-12 opacity-0 md:items-end md:justify-center md:px-14 md:pb-0"
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 opacity-0 md:items-end md:justify-center md:px-14 md:pb-0"
         >
-          <div className="max-w-md md:text-right">
+          <div className="w-full md:max-w-[64vw] md:text-right">
             <h2
-              className="text-[clamp(2.2rem,5vw,4.3rem)] leading-[0.98] font-normal text-[#F3E9E4]"
+              className="text-[clamp(3rem,7.8vw,7.4rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_12px_34px_rgba(20,2,6,0.5)]"
               style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
             >
               Sealed at
               <br />
               <span className="italic text-[#D99A9F]">nightfall.</span>
             </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#F3E9E4]/82">
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#F3E9E4]/85 md:ml-auto">
               Eight weeks in cool dark stone let smoky vetiver roots settle into resinous amber warmth.
             </p>
           </div>
@@ -370,16 +368,18 @@ const VetivaPage = () => {
         {/* Chapter 100% — Sealed Edition */}
         <section
           ref={sealedRef}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-10 opacity-0 md:justify-center md:px-14 md:pb-0"
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-6 pb-9 opacity-0 md:justify-center md:px-14 md:pb-0"
         >
-          <div className="max-w-lg">
+          <div className="w-full md:max-w-[68vw]">
             <h2
-              className="text-[clamp(2.5rem,5.5vw,4.8rem)] leading-[0.96] font-normal text-[#F3E9E4]"
+              className="text-[clamp(3.3rem,8.2vw,7.8rem)] leading-[0.88] font-black tracking-[-0.03em] text-[#F3E9E4] drop-shadow-[0_12px_34px_rgba(20,2,6,0.5)]"
               style={{ fontFamily: "'Bodoni Moda', Georgia, serif" }}
             >
-              Vetiva Extrait
+              Vetiva
+              <br />
+              Extrait
             </h2>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[#F3E9E4]/82">
+            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#F3E9E4]/85">
               Haitian vetiver root, Damascus rose, and amber resin. Fluted 50 ml crystal flacon.
             </p>
             <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-4">

@@ -50,7 +50,7 @@ function SceneDirector({ scrollStateRef, pointerRef, bgRef }) {
       THREE.MathUtils.smoothstep(p, 0.30, 0.45) * (1 - THREE.MathUtils.smoothstep(p, 0.56, 0.69));
     const uncorkPull = THREE.MathUtils.smoothstep(p, 0.08, 0.24) * (1 - THREE.MathUtils.smoothstep(p, 0.72, 0.92));
 
-    const camX = (isMobile ? 0 : -0.25 * (1 - openPull)) + Math.sin(p * Math.PI * 1.5) * 0.26 + ptrX * 0.3;
+    const camX = (isMobile ? 0 : -0.38 * (1 - openPull)) + Math.sin(p * Math.PI * 1.5) * 0.24 + ptrX * 0.28;
     const camY = (isMobile ? 0.22 : 0.42) + uncorkPull * 0.14 + openPull * 0.16 + ptrY * 0.16;
     const camZ = baseZ + uncorkPull * 1.05 + openPull * (isMobile ? 4.4 : 2.35);
 
