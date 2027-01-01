@@ -118,10 +118,13 @@ const geometry = new THREE.PlaneGeometry(1, 1,32,32);
 // });
 const material = new THREE.ShaderMaterial({
   vertexShader:`
+
+  uniform float uTime;
+
   void main(){
 
     vec3 pos = position;
-    pos.z += sin(pos.x*7.0 + 1.57);
+    pos.z += sin(pos.x*7.0 + uTime);
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0); 
   }
@@ -133,7 +136,12 @@ const material = new THREE.ShaderMaterial({
     gl_FragColor = vec4(1.0,1.0,0.0,1.0);
   }
   `,
-  wireframe:true,
+  uniforms:{
+    uTime:{value:0},
+    // uFrequency:{value:10},
+    // uAmplitude:{value:0.2}
+  },
+  // wireframe:true,
   side:THREE.DoubleSide
 })
 
@@ -199,7 +207,7 @@ const animate = () => {
   const delta = clock.getElapsedTime();
 
   // const newDelta = clock.getDelta();
-
+  cube.material.uniforms.uTime.value = delta;
 
   // if(mixer){
   //   mixer.update(delta);
