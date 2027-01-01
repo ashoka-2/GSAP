@@ -120,24 +120,25 @@ const material = new THREE.ShaderMaterial({
   vertexShader:`
 
   uniform float uTime;
-
   void main(){
-
-    vec3 pos = position;
-    pos.z += sin(pos.x*7.0 + uTime);
-
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0); 
+    
+  vec3 pos = position;
+  pos.z += sin(pos.x*7.0 + uTime);
+  
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0); 
   }
-
+  
   `,
-
+  
   fragmentShader:` 
+  uniform vec3 uColor;
   void main(){
-    gl_FragColor = vec4(1.0,1.0,0.0,1.0);
+    gl_FragColor = vec4(uColor,1.0);
   }
   `,
   uniforms:{
     uTime:{value:0},
+    uColor:{value:new THREE.Color("red")}
     // uFrequency:{value:10},
     // uAmplitude:{value:0.2}
   },
@@ -175,7 +176,8 @@ window.addEventListener('click',()=>{
 
   const intersect = raycaster.intersectObject(cube);
   if(intersect.length){
-    cube.material.color.set("green")
+    fromColor.set("green");
+    mixT = 0;
   }
 
 })
@@ -193,6 +195,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 
 renderer.setSize(size.width, size.height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 window.addEventListener("resize", () => {
   size.width = window.innerWidth;
@@ -201,14 +204,32 @@ window.addEventListener("resize", () => {
   camera.aspect = size.width / size.height;
   camera.updateProjectionMatrix();
   renderer.setSize(size.width, size.height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 });
 
+
+const fromColor = new THREE.Color("red");
+const toColor = new THREE.Color().setHSL(Math.random(), 0.75, 0.55);
+let prevTime = 0;
+let mixT = 0;
+const transitionSeconds = 2.0;
+
+
 const animate = () => {
-  const delta = clock.getElapsedTime();
+  const elapsed = clock.getElapsedTime();
+  const dt = Math.min(elapsed - prevTime, 0.1);
+  prevTime = elapsed;
 
-  // const newDelta = clock.getDelta();
-  cube.material.uniforms.uTime.value = delta;
+  cube.material.uniforms.uTime.value = elapsed;
 
+  mixT += dt / transitionSeconds;
+  if (mixT >= 1) {
+    mixT = 0;
+    fromColor.copy(toColor);
+    toColor.setHSL(Math.random(), 0.75, 0.55);
+  }
+
+  cube.material.uniforms.uColor.value.lerpColors(fromColor, toColor, mixT);
   // if(mixer){
   //   mixer.update(delta);
   // }
