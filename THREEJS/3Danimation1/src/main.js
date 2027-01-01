@@ -108,14 +108,34 @@ scene.add(ambientlight);
 
 //Mesh
 
-const geometry = new THREE.BoxGeometry(1, 1, 1);
+const geometry = new THREE.PlaneGeometry(1, 1,32,32);
 // const geometry = new THREE.CylinderGeometry( 5, 5, 20, 32 );
-const material = new THREE.MeshStandardMaterial({
-  // map:texture
-  color:0xff0000,
-  metalness:0.9,
-  roughness:0.1
-});
+// const material = new THREE.MeshStandardMaterial({
+//   // map:texture
+//   color:0xff0000,
+//   metalness:0.9,
+//   roughness:0.1
+// });
+const material = new THREE.ShaderMaterial({
+  vertexShader:`
+  void main(){
+
+    vec3 pos = position;
+    pos.z += sin(pos.x*7.0 + 1.57);
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0); 
+  }
+
+  `,
+
+  fragmentShader:` 
+  void main(){
+    gl_FragColor = vec4(1.0,1.0,0.0,1.0);
+  }
+  `,
+  wireframe:true,
+  side:THREE.DoubleSide
+})
 
 const cube = new THREE.Mesh(geometry, material);
 
