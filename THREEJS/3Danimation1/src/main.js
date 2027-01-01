@@ -3,10 +3,9 @@ import "./style.css";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-import {GLTFLoader, RGBELoader} from "three/examples/jsm/Addons.js";
+import { GLTFLoader, RGBELoader } from "three/examples/jsm/Addons.js";
 
-import {gsap} from "gsap";
-
+import { gsap } from "gsap";
 
 const size = {
   width: window.innerWidth,
@@ -21,38 +20,33 @@ const clock = new THREE.Clock();
 //Texture loader
 const textureLoader = new THREE.TextureLoader();
 
-const texture = textureLoader.load('https://images.unsplash.com/photo-1797133786703-2dbe2c38f390?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+const texture = textureLoader.load(
+  "https://images.unsplash.com/photo-1797133786703-2dbe2c38f390?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
 
-()=>{
-  console.log("Texture loaded");
-  
-},
-()=>{
-  console.log("Texture is loading...");
-  
-},
-()=>{
-  console.log("Error in texture loading");
-  
-}
-
+  () => {
+    console.log("Texture loaded");
+  },
+  () => {
+    console.log("Texture is loading...");
+  },
+  () => {
+    console.log("Error in texture loading");
+  },
 );
 
-const texture2 = textureLoader.load("https://plus.unsplash.com/premium_photo-1693966067441-71ea2b9f758f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
+const texture2 = textureLoader.load(
+  "https://plus.unsplash.com/premium_photo-1693966067441-71ea2b9f758f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+);
 
 //Rgbaloader
 
 const envMap = new RGBELoader();
-envMap.load("./envMap.hdr",
-  (envMap)=>{
-    envMap.mapping = THREE.EquirectangularReflectionMapping;
+envMap.load("./envMap.hdr", (envMap) => {
+  envMap.mapping = THREE.EquirectangularReflectionMapping;
 
-    // scene.background = envMap;
-    scene.environment = envMap;
-    
-  }
-)
-
+  // scene.background = envMap;
+  scene.environment = envMap;
+});
 
 // //gltf loader
 
@@ -64,16 +58,13 @@ envMap.load("./envMap.hdr",
 //   const model = gltf.scene;
 //   model.position.y = -3;
 
-
 //   mixer = new THREE.AnimationMixer(model);
 //   const action = mixer.clipAction(gltf.animations[0]);
 //   action.play();
 
-
 //   scene.add(model);
 
 // });
-
 
 //Camera
 
@@ -86,11 +77,9 @@ const camera = new THREE.PerspectiveCamera(
 
 camera.position.z = 2;
 
-
 // //Lights
-const ambientlight = new THREE.AmbientLight(0xffffff,2);
+const ambientlight = new THREE.AmbientLight(0xffffff, 2);
 scene.add(ambientlight);
-
 
 // const directionalLight = new THREE.DirectionalLight(0xffffff,3);
 // directionalLight.position.set(1.4,1.7,1.5)
@@ -108,7 +97,7 @@ scene.add(ambientlight);
 
 //Mesh
 
-const geometry = new THREE.PlaneGeometry(1, 1,32,32);
+const geometry = new THREE.PlaneGeometry(1, 1, 32, 32);
 // const geometry = new THREE.CylinderGeometry( 5, 5, 20, 32 );
 // const material = new THREE.MeshStandardMaterial({
 //   // map:texture
@@ -117,7 +106,7 @@ const geometry = new THREE.PlaneGeometry(1, 1,32,32);
 //   roughness:0.1
 // });
 const material = new THREE.ShaderMaterial({
-  vertexShader:`
+  vertexShader: `
 
   uniform float uTime;
   varying vec2 vUv;
@@ -133,50 +122,55 @@ const material = new THREE.ShaderMaterial({
   }
   
   `,
-  
-  fragmentShader:` 
+
+  fragmentShader: ` 
   varying vec2 vUv;
   uniform sampler2D uTexA;
   uniform sampler2D uTexB;
   uniform float uProgress;
-
+  
   void main(){
+    vec2 dir = normalize(vec2(0.0,1.0));
+
+    float ripple = sin(uProgress * 3.14)* 0.05;
+
+
     vec2 uv = vUv;  
-    vec4 colorA = texture2D(uTexA,uv);
-    vec4 colorB = texture2D(uTexB,uv);
+    vec2 uvA = uv - dir * ripple;
+    vec2 uvB = uv + dir * ripple;
+
+
+    vec4 colorA = texture2D(uTexA,uvA);
+    vec4 colorB = texture2D(uTexB,uvB);
 
 
     vec4 finalColor = mix(colorA,colorB,uProgress);
     gl_FragColor = finalColor;
   }
   `,
-  uniforms:{
-    uTime:{value:0},
-    uTexA : { value:texture},
-    uTexB :{value:texture2},
-    uProgress:{value:0.0}
+  uniforms: {
+    uTime: { value: 0 },
+    uTexA: { value: texture },
+    uTexB: { value: texture2 },
+    uProgress: { value: 0.0 },
   },
   // wireframe:true,
-  side:THREE.DoubleSide
-})
+  side: THREE.DoubleSide,
+});
 
 const cube = new THREE.Mesh(geometry, material);
 
 const raycaster = new THREE.Raycaster();
 
-
 //Mouse
 const mouse = new THREE.Vector2();
 
-window.addEventListener('mousemove',(e)=>{
-  mouse.x = (e.clientX / size.width) * 2 -1;
+window.addEventListener("mousemove", (e) => {
+  mouse.x = (e.clientX / size.width) * 2 - 1;
   mouse.y = -((e.clientY / size.height) * 2 - 1);
 
-  console.log(mouse.x,mouse.y);
-  
+  console.log(mouse.x, mouse.y);
 });
-
-
 
 // cube.scale.set(0.5,1,2);
 // cube.position.set(0.5,1,2);
@@ -184,18 +178,18 @@ window.addEventListener('mousemove',(e)=>{
 
 scene.add(cube);
 
-window.addEventListener("click",()=>{
-  raycaster.setFromCamera(mouse,camera);
+window.addEventListener("click", () => {
+  raycaster.setFromCamera(mouse, camera);
   const intersect = raycaster.intersectObject(cube);
 
-  if(intersect.length>0){
-    gsap.to(material.uniforms.uProgress,{
-      value:1.0,
-      duration:1.6,
-      ease:"power3.out"
-    })
+  if (intersect.length > 0) {
+    gsap.to(material.uniforms.uProgress, {
+      value: 1.0,
+      duration: 1.6,
+      ease: "power3.out",
+    });
   }
-})
+});
 
 //Canvas
 const canvas = document.querySelector("#bg");
@@ -222,17 +216,11 @@ window.addEventListener("resize", () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 });
 
-
-
-
-
 const animate = () => {
   const delta = clock.getElapsedTime();
-  
 
   cube.material.uniforms.uTime.value = delta;
 
- 
   // if(mixer){
   //   mixer.update(delta);
   // }
