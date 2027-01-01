@@ -174,7 +174,7 @@ float snoise(vec2 v){
 
     float localGradient = gradient + n;
 
-    float edge = 0.15;
+    float edge = 0.55;
     float sweep = uProgress * (1.0+edge*2.0)-edge;
 
     float mixer = smoothstep(localGradient - edge, localGradient + edge, sweep);
@@ -228,7 +228,7 @@ window.addEventListener("click", () => {
   if (intersect.length > 0) {
     gsap.to(material.uniforms.uProgress, {
       value: 1.0,
-      duration: 1.6,
+      duration: 2,
       ease: "power3.out",
     });
   }
