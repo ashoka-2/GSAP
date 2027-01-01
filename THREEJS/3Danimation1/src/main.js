@@ -5,7 +5,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import {GLTFLoader, RGBELoader} from "three/examples/jsm/Addons.js";
 
-
+import {gsap} from "gsap";
 
 
 const size = {
@@ -19,26 +19,26 @@ const scene = new THREE.Scene();
 const clock = new THREE.Clock();
 
 //Texture loader
-// const textureLoader = new THREE.TextureLoader();
+const textureLoader = new THREE.TextureLoader();
 
-// const texture = textureLoader.load('https://images.unsplash.com/photo-1797133786703-2dbe2c38f390?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+const texture = textureLoader.load('https://images.unsplash.com/photo-1797133786703-2dbe2c38f390?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
 
-// ()=>{
-//   console.log("Texture loaded");
+()=>{
+  console.log("Texture loaded");
   
-// },
-// ()=>{
-//   console.log("Texture is loading...");
+},
+()=>{
+  console.log("Texture is loading...");
   
-// },
-// ()=>{
-//   console.log("Error in texture loading");
+},
+()=>{
+  console.log("Error in texture loading");
   
-// }
+}
 
-// );
+);
 
-// const texture2 = textureLoader.load("https://plus.unsplash.com/premium_photo-1693966067441-71ea2b9f758f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
+const texture2 = textureLoader.load("https://plus.unsplash.com/premium_photo-1693966067441-71ea2b9f758f?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
 
 //Rgbaloader
 
@@ -84,7 +84,7 @@ const camera = new THREE.PerspectiveCamera(
   100,
 );
 
-camera.position.z = 6;
+camera.position.z = 2;
 
 
 // //Lights
@@ -120,27 +120,41 @@ const material = new THREE.ShaderMaterial({
   vertexShader:`
 
   uniform float uTime;
+  varying vec2 vUv;
+
   void main(){
     
   vec3 pos = position;
-  pos.z += sin(pos.x*7.0 + uTime);
+  // pos.z += sin(pos.x*7.0 + uTime);
   
   gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0); 
+
+  vUv = uv;
   }
   
   `,
   
   fragmentShader:` 
-  uniform vec3 uColor;
+  varying vec2 vUv;
+  uniform sampler2D uTexA;
+  uniform sampler2D uTexB;
+  uniform float uProgress;
+
   void main(){
-    gl_FragColor = vec4(uColor,1.0);
+    vec2 uv = vUv;  
+    vec4 colorA = texture2D(uTexA,uv);
+    vec4 colorB = texture2D(uTexB,uv);
+
+
+    vec4 finalColor = mix(colorA,colorB,uProgress);
+    gl_FragColor = finalColor;
   }
   `,
   uniforms:{
     uTime:{value:0},
-    uColor:{value:new THREE.Color("red")}
-    // uFrequency:{value:10},
-    // uAmplitude:{value:0.2}
+    uTexA : { value:texture},
+    uTexB :{value:texture2},
+    uProgress:{value:0.0}
   },
   // wireframe:true,
   side:THREE.DoubleSide
@@ -170,16 +184,17 @@ window.addEventListener('mousemove',(e)=>{
 
 scene.add(cube);
 
-window.addEventListener('click',()=>{
-
+window.addEventListener("click",()=>{
   raycaster.setFromCamera(mouse,camera);
-
   const intersect = raycaster.intersectObject(cube);
-  if(intersect.length){
-    fromColor.set("green");
-    mixT = 0;
-  }
 
+  if(intersect.length>0){
+    gsap.to(material.uniforms.uProgress,{
+      value:1.0,
+      duration:1.6,
+      ease:"power3.out"
+    })
+  }
 })
 
 //Canvas
@@ -208,28 +223,16 @@ window.addEventListener("resize", () => {
 });
 
 
-const fromColor = new THREE.Color("red");
-const toColor = new THREE.Color().setHSL(Math.random(), 0.75, 0.55);
-let prevTime = 0;
-let mixT = 0;
-const transitionSeconds = 2.0;
+
 
 
 const animate = () => {
-  const elapsed = clock.getElapsedTime();
-  const dt = Math.min(elapsed - prevTime, 0.1);
-  prevTime = elapsed;
+  const delta = clock.getElapsedTime();
+  
 
-  cube.material.uniforms.uTime.value = elapsed;
+  cube.material.uniforms.uTime.value = delta;
 
-  mixT += dt / transitionSeconds;
-  if (mixT >= 1) {
-    mixT = 0;
-    fromColor.copy(toColor);
-    toColor.setHSL(Math.random(), 0.75, 0.55);
-  }
-
-  cube.material.uniforms.uColor.value.lerpColors(fromColor, toColor, mixT);
+ 
   // if(mixer){
   //   mixer.update(delta);
   // }
