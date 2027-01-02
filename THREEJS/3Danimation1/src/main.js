@@ -166,16 +166,19 @@ float snoise(vec2 v){
     vec2 uv = vUv;  
     vec2 dir = normalize(vec2(0.0,1.0));
 
-    float ripple = sin(uProgress * 3.14)* 0.05;
+    float ripple = sin(uProgress * 3.14159265) * 0.05;
 
-    float gradient = dot(uv- 0.5 , dir )+ 0.5;
+    float gradient = dot(uv - 0.5, dir) + 0.5;
 
-    float n = snoise(uv * 6.0) * 0.25;
+    float noiseAmp = 0.95;
+    float n = snoise(uv * 6.0) * noiseAmp;
 
     float localGradient = gradient + n;
 
     float edge = 0.55;
-    float sweep = uProgress * (1.0+edge*2.0)-edge;
+    float minSweep = -noiseAmp - edge;
+    float maxSweep = 1.0 + noiseAmp + edge;
+    float sweep = mix(minSweep, maxSweep, uProgress);
 
     float mixer = smoothstep(localGradient - edge, localGradient + edge, sweep);
 
@@ -228,7 +231,7 @@ window.addEventListener("click", () => {
   if (intersect.length > 0) {
     gsap.to(material.uniforms.uProgress, {
       value: 1.0,
-      duration: 2,
+      duration: 3,
       ease: "power3.out",
     });
   }
